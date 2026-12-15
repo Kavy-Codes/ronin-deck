@@ -170,36 +170,33 @@ function computeFrame(t) {
       }
       case 904: {
         const t01raw = Math.min(1, Math.max(0, x / 16.5));
-        const t01 = (cfg.eqMode === 'center' || cfg.eqMode === 'centertop') ? Math.abs(t01raw - 0.5) * 2 : t01raw;
-        let lvl = null;
-        if (audioLevels) lvl = audioLevels[Math.min(23, Math.floor(t01 * 24))] || 0;
+        const sym = (cfg.eqMode === 'center' || cfg.eqMode === 'centertop' || cfg.eqMode === 'vu' || cfg.eqMode === 'peaks');
+        const t01 = sym ? Math.abs(t01raw - 0.5) * 2 : t01raw;
+        const ci = Math.min(23, Math.floor(t01 * 24));
+        let lvl = audioLevels ? (audioLevels[ci] || 0) : null;
         if (lvl == null) {
           const bar = Math.sin(x * 1.1 + t * 0.012 * sFactor) * Math.sin(t * 0.0037 * sFactor + x * 0.4);
           lvl = (bar + 1) / 2;
         }
-        lvl = Math.min(1, Math.pow(lvl, 0.6) * (cfg.eqSensitivity ?? 1));
-        const ci = Math.min(23, Math.floor(t01 * 24));
-        const prev = eqSmooth[ci] || 0;
-        const sm = lvl > prev ? prev + (lvl - prev) * 0.65 : prev + (lvl - prev) * 0.16;
-        eqSmooth[ci] = sm;
-        lvl = sm;
+        lvl = Math.min(1, Math.pow(lvl, 1.05) * (cfg.eqSensitivity ?? 1));
         let litAmt;
         if (cfg.eqMode === 'peaks') {
           eqPeak ||= new Float32Array(24);
-          const pk = Math.max(lvl, (eqPeak[ci] || 0) * 0.985);
+          const pk = Math.max(lvl, (eqPeak[ci] || 0) * 0.992);
           eqPeak[ci] = pk;
           const barH = lvl * 5.5, peakH = pk * 5.5;
-          const ddPk = (5.5 - y) - peakH;
-          litAmt = Math.max(((5.5 - y) <= barH ? 0.75 : 0), Math.exp(-(ddPk * ddPk) / 0.12));
+          const rowUp = 5.5 - y;
+          const ddPk = rowUp - peakH;
+          litAmt = Math.max(Math.max(0, Math.min(1, barH - rowUp + 0.65)) * 0.8, Math.exp(-(ddPk * ddPk) / 0.14));
         } else if (cfg.eqMode === 'pulse') {
           const avgNow = beatPrevAvg ?? lvl;
           pulseLvl = (pulseLvl ?? avgNow) + (avgNow - (pulseLvl ?? avgNow)) * 0.25;
           litAmt = pulseLvl;
         }
         switch (cfg.eqMode) {
-          case 'top': litAmt = y <= lvl * 5.5 ? 1 : 0; break;
-          case 'center': litAmt = (5.5 - y) <= lvl * 5.5 ? 1 : 0; break;
-          case 'centertop': litAmt = y <= lvl * 5.5 ? 1 : 0; break;
+          case 'top': litAmt = Math.max(0, Math.min(1, lvl * 5.5 - y + 0.65)); break;
+          case 'center': litAmt = Math.max(0, Math.min(1, lvl * 5.5 - (5.5 - y) + 0.65)); break;
+          case 'centertop': litAmt = Math.max(0, Math.min(1, lvl * 5.5 - y + 0.65)); break;
           case 'sides': litAmt = (x <= lvl * 8.25 || x >= 16.5 - lvl * 8.25) ? 1 : 0; break;
           case 'wave': {
             const waveY = 2.75 + Math.sin(x * 0.9 - t * 0.004 * sFactor) * (0.5 + lvl * 1.9);
@@ -221,11 +218,13 @@ function computeFrame(t) {
             break;
           }
           case 'vu': {
-            const rowNorm = (5.5 - y) / 5.5;
-            litAmt = rowNorm <= lvl * 1.05 ? 1 : 0;
+            const rowUp = 5.5 - y;
+            litAmt = Math.max(0, Math.min(1, lvl * 5.6 - rowUp + 0.65));
             break;
           }
-          default: litAmt = (5.5 - y) <= lvl * 5.5 ? 1 : 0;
+          case 'peaks': break;
+          case 'pulse': break;
+          default: litAmt = Math.max(0, Math.min(1, lvl * 5.5 - (5.5 - y) + 0.65));
         }
         if (cfg.eqMode === 'vu' && cfg.eqColor !== 'single') {
           const rowNorm = (5.5 - y) / 5.5;

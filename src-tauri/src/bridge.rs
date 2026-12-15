@@ -137,6 +137,21 @@ pub struct SwapsConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ModTapConfig {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default = "default_mt_trigger")]
+    pub trigger_key: String,
+    #[serde(default = "default_mt_tap")]
+    pub tap_key: String,
+    #[serde(default = "default_mt_hold")]
+    pub hold_key: String,
+    #[serde(default = "default_mt_thresh")]
+    pub threshold_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BridgeConfig {
     #[serde(default)]
     pub socd: SocdConfig,
@@ -148,6 +163,8 @@ pub struct BridgeConfig {
     pub mouse: MouseConfig,
     #[serde(default)]
     pub swaps: SwapsConfig,
+    #[serde(default)]
+    pub mod_tap: ModTapConfig,
 }
 
 fn default_true() -> bool { true }
@@ -163,6 +180,10 @@ fn default_rate() -> u64 { 30 }
 fn default_hold_key() -> String { "SCROLLLOCK".into() }
 fn default_speed() -> i32 { 12 }
 fn default_none() -> String { "none".into() }
+fn default_mt_trigger() -> String { "CAPSLOCK".into() }
+fn default_mt_tap() -> String { "ESC".into() }
+fn default_mt_hold() -> String { "LEFTCTRL".into() }
+fn default_mt_thresh() -> u64 { 200 }
 
 impl Default for SocdConfig {
     fn default() -> Self {
@@ -195,6 +216,17 @@ impl Default for SwapsConfig {
         Self { preset: default_none() }
     }
 }
+impl Default for ModTapConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            trigger_key: default_mt_trigger(),
+            tap_key: default_mt_tap(),
+            hold_key: default_mt_hold(),
+            threshold_ms: default_mt_thresh(),
+        }
+    }
+}
 impl Default for BridgeConfig {
     fn default() -> Self {
         Self {
@@ -203,6 +235,7 @@ impl Default for BridgeConfig {
             repeat: RepeatConfig::default(),
             mouse: MouseConfig::default(),
             swaps: SwapsConfig::default(),
+            mod_tap: ModTapConfig::default(),
         }
     }
 }
@@ -293,6 +326,13 @@ fn sanitize_config(cfg: &mut BridgeConfig) {
         "caps-ctrl" | "alt-win" | "ctrl-alt" => cfg.swaps.preset.to_lowercase(),
         _ => "none".into(),
     };
+    cfg.mod_tap.threshold_ms = cfg.mod_tap.threshold_ms.clamp(100, 450);
+    if cfg.mod_tap.trigger_key.trim().is_empty() { cfg.mod_tap.trigger_key = "CAPSLOCK".into(); }
+    else { cfg.mod_tap.trigger_key = cfg.mod_tap.trigger_key.trim().to_uppercase(); }
+    if cfg.mod_tap.tap_key.trim().is_empty() { cfg.mod_tap.tap_key = "ESC".into(); }
+    else { cfg.mod_tap.tap_key = cfg.mod_tap.tap_key.trim().to_uppercase(); }
+    if cfg.mod_tap.hold_key.trim().is_empty() { cfg.mod_tap.hold_key = "LEFTCTRL".into(); }
+    else { cfg.mod_tap.hold_key = cfg.mod_tap.hold_key.trim().to_uppercase(); }
 }
 
 fn merge_config_json(cfg: &mut BridgeConfig, val: &serde_json::Value) {
@@ -320,6 +360,13 @@ fn merge_config_json(cfg: &mut BridgeConfig, val: &serde_json::Value) {
     }
     if let Some(w) = val.get("swaps") {
         if let Some(v) = w.get("preset").and_then(|x| x.as_str()) { cfg.swaps.preset = v.into(); }
+    }
+    if let Some(mt) = val.get("modTap") {
+        if let Some(v) = mt.get("enabled").and_then(|x| x.as_bool()) { cfg.mod_tap.enabled = v; }
+        if let Some(v) = mt.get("triggerKey").and_then(|x| x.as_str()) { cfg.mod_tap.trigger_key = v.into(); }
+        if let Some(v) = mt.get("tapKey").and_then(|x| x.as_str()) { cfg.mod_tap.tap_key = v.into(); }
+        if let Some(v) = mt.get("holdKey").and_then(|x| x.as_str()) { cfg.mod_tap.hold_key = v.into(); }
+        if let Some(v) = mt.get("thresholdMs").and_then(|x| x.as_u64()) { cfg.mod_tap.threshold_ms = v; }
     }
     sanitize_config(cfg);
 }
@@ -802,9 +849,11 @@ fn run_bridge_loop(inner: Arc<Mutex<BridgeInner>>) {
     let mut mouse_hold_down = false;
     let mut mouse_held_dirs: HashSet<u16> = HashSet::new();
     let mut repeat_held: HashMap<u16, (Instant, Instant)> = HashMap::new(); // code -> (down_at, last_repeat)
+    let mut mod_tap_down: Option<Instant> = None;
+    let mut mod_tap_held_emitted = false;
 
     loop {
-        let tick_ms = if cfg.repeat.enabled || (cfg.mouse.enabled && mouse_hold_down) {
+        let tick_ms = if cfg.repeat.enabled || (cfg.mouse.enabled && mouse_hold_down) || mod_tap_down.is_some() {
             20
         } else {
             200
@@ -823,6 +872,32 @@ fn run_bridge_loop(inner: Arc<Mutex<BridgeInner>>) {
                     let raw_code = ev.code();
                     let val = ev.value();
                     let code = swap_code(raw_code, &cfg.swaps.preset);
+
+                    // Mod-Tap (tap for one key, hold for modifier)
+                    if cfg.mod_tap.enabled {
+                        let mt_trig = key_name_to_code(&cfg.mod_tap.trigger_key).unwrap_or(KEY_CAPSLOCK);
+                        let mt_tap = key_name_to_code(&cfg.mod_tap.tap_key).unwrap_or(KEY_ESC);
+                        let mt_hold = key_name_to_code(&cfg.mod_tap.hold_key).unwrap_or(KEY_LEFTCTRL);
+                        if raw_code == mt_trig {
+                            if val == 1 {
+                                mod_tap_down = Some(Instant::now());
+                                mod_tap_held_emitted = false;
+                            } else if val == 0 {
+                                if mod_tap_held_emitted {
+                                    emit_key(&mut vdev, mt_hold, 0);
+                                } else if mod_tap_down.is_some() {
+                                    emit_key(&mut vdev, mt_tap, 1);
+                                    emit_key(&mut vdev, mt_tap, 0);
+                                }
+                                mod_tap_down = None;
+                                mod_tap_held_emitted = false;
+                            }
+                            continue;
+                        } else if val == 1 && mod_tap_down.is_some() && !mod_tap_held_emitted {
+                            emit_key(&mut vdev, mt_hold, 1);
+                            mod_tap_held_emitted = true;
+                        }
+                    }
 
                     // Mouse layer
                     let hold_code = key_name_to_code(&cfg.mouse.hold_key).unwrap_or(KEY_SCROLLLOCK);
@@ -918,6 +993,17 @@ fn run_bridge_loop(inner: Arc<Mutex<BridgeInner>>) {
             }
         }
 
+        // Mod-Tap hold threshold tick
+        if cfg.mod_tap.enabled && !mod_tap_held_emitted {
+            if let Some(down_at) = mod_tap_down {
+                if down_at.elapsed() >= Duration::from_millis(cfg.mod_tap.threshold_ms) {
+                    let mt_hold = key_name_to_code(&cfg.mod_tap.hold_key).unwrap_or(KEY_LEFTCTRL);
+                    emit_key(&mut vdev, mt_hold, 1);
+                    mod_tap_held_emitted = true;
+                }
+            }
+        }
+
         // Mouse layer movement tick
         if cfg.mouse.enabled && mouse_hold_down && !mouse_held_dirs.is_empty() {
             let mut dx = 0i32;
@@ -941,6 +1027,16 @@ fn run_bridge_loop(inner: Arc<Mutex<BridgeInner>>) {
                     *last_rep = now;
                 }
             }
+        }
+    }
+}
+
+impl BridgeState {
+    pub fn apply_patch(&self, patch: &serde_json::Value) {
+        if let Ok(mut g) = self.inner.lock() {
+            merge_config_json(&mut g.config, patch);
+            g.config_dirty = true;
+            save_config(&g.config);
         }
     }
 }

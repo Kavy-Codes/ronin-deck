@@ -1251,6 +1251,83 @@
               </div>
               <code id="specialAudioCmd" style="display:block; font-size:11.5px; color:var(--muted); margin-top:8px; word-break:break-all;">python3 ~/ronin-software/native/audio-bridge.py</code>
             </div>
+
+            <div class="surface-card" title="Tap a key for one action, hold it for a modifier">
+              <div class="card-header-row">
+                <h3><i data-icon="keyboard"></i> Mod-Tap (Tap / Hold)</h3>
+                <span class="sub">QMK-style</span>
+              </div>
+              <div class="switch-row">
+                <span>Enable Mod-Tap</span>
+                <input type="checkbox" id="swSpecialModTap" class="switch" role="switch">
+              </div>
+              <div class="control-field">
+                <label for="selectModTapTrigger">Trigger key</label>
+                <select id="selectModTapTrigger">
+                  <option value="CAPSLOCK">Caps Lock</option>
+                  <option value="TAB">Tab</option>
+                  <option value="SPACE">Space</option>
+                  <option value="ENTER">Enter</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <label for="selectModTapTap">On tap</label>
+                <select id="selectModTapTap">
+                  <option value="ESC">Esc</option>
+                  <option value="CAPSLOCK">Caps Lock</option>
+                  <option value="BACKSPACE">Backspace</option>
+                  <option value="SPACE">Space</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <label for="selectModTapHold">On hold</label>
+                <select id="selectModTapHold">
+                  <option value="LEFTCTRL">Left Ctrl</option>
+                  <option value="LEFTSHIFT">Left Shift</option>
+                  <option value="LEFTALT">Left Alt</option>
+                  <option value="LEFTMETA">Super / Win</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <div class="control-label-row">
+                  <label for="rangeModTapThresh">Hold threshold</label>
+                  <span class="level-value" id="valModTapThresh">200 ms</span>
+                </div>
+                <input type="range" id="rangeModTapThresh" class="level-range" min="100" max="400" step="20" value="200">
+              </div>
+            </div>
+
+            <div class="surface-card" title="Automatically switch SOCD &amp; knob mode by active Hyprland window">
+              <div class="card-header-row">
+                <h3><i data-icon="layers"></i> App Auto-Profiles</h3>
+                <span class="sub" id="appProfilesActiveBadge">Off</span>
+              </div>
+              <div class="switch-row">
+                <span>Watch active window</span>
+                <input type="checkbox" id="swAppProfiles" class="switch" role="switch">
+              </div>
+              <div class="control-field">
+                <label for="inputAppRuleClass">Window class</label>
+                <input type="text" id="inputAppRuleClass" placeholder="e.g. cs2, valorant, code" autocomplete="off" spellcheck="false" style="width:100%;">
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <select id="selectAppRuleSocd" aria-label="Rule SOCD mode">
+                  <option value="">SOCD: keep</option>
+                  <option value="last">SOCD: Last</option>
+                  <option value="neutral">SOCD: Snap Tap</option>
+                  <option value="first">SOCD: First</option>
+                </select>
+                <select id="selectAppRuleKnob" aria-label="Rule knob mode">
+                  <option value="">Knob: keep</option>
+                  <option value="volume">Knob: Volume</option>
+                  <option value="scroll">Knob: Scroll</option>
+                  <option value="zoom">Knob: Zoom</option>
+                  <option value="media">Knob: Media</option>
+                </select>
+              </div>
+              <button type="button" class="btn-action-secondary" id="btnAddAppRule" style="width:100%;">Add Rule</button>
+              <div id="appRulesList" style="display:flex; flex-direction:column; gap:6px; margin-top:10px;"></div>
+            </div>
           </div>
 
           <details class="raw-bytes-details" style="margin-top:14px;">
@@ -1507,6 +1584,20 @@
                 <button type="button" class="btn-action-secondary" id="btnResetDeckStage" style="padding:6px 12px; font-size:12px;">Reset</button>
               </div>
               <p class="field-hint">Shrink the keyboard to give the settings panel more room, or drag the handle right below the keyboard.</p>
+            </div>
+            <div class="control-field switch-field">
+              <div class="switch-label-group">
+                <label for="toggleAutostart">Start minimized in tray on login</label>
+                <span class="field-hint">Launches Ronin Deck silently in the background with your bridge active</span>
+              </div>
+              <input type="checkbox" id="toggleAutostart" class="switch" role="switch">
+            </div>
+            <div class="control-field switch-field">
+              <div class="switch-label-group">
+                <label for="toggleHeadlessTray">Ultra-low RAM tray (unload UI when closed)</label>
+                <span class="field-hint">Drops memory to ~10 MB in tray by unloading the webview; reopens from tray icon</span>
+              </div>
+              <input type="checkbox" id="toggleHeadlessTray" class="switch" role="switch">
             </div>
             <button class="btn-action-secondary" id="btnReadConfig" title="Re-read settings from the keyboard">
               <span><i data-icon="refresh"></i> <span>Read Config</span></span>

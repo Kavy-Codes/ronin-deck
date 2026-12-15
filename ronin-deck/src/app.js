@@ -48,7 +48,7 @@ const state = {
   knobUp: 'CTRL+TAB',
   knobDown: 'CTRL+SHIFT+TAB',
   socdPairs: 'W,S;A,D;LEFT,RIGHT;UP,DOWN',
-  special: { socdEnabled: true, audioEnabled: true, repeatEnabled: false, repeatDelay: 400, repeatRate: 30, mouseEnabled: false, mouseKey: 'SCROLLLOCK', mouseSpeed: 12, swapPreset: 'none' },
+  special: { socdEnabled: true, audioEnabled: true, repeatEnabled: false, repeatDelay: 400, repeatRate: 30, mouseEnabled: false, mouseKey: 'SCROLLLOCK', mouseSpeed: 12, swapPreset: 'none', modTapEnabled: false, modTapTrigger: 'CAPSLOCK', modTapTap: 'ESC', modTapHold: 'LEFTCTRL', modTapThresh: 200 },
   eqColor: 'rainbow',
   eqBeat: 0.35,
   activeTab: 'tab-dashboard',
@@ -268,7 +268,8 @@ function buildBridgeConfig() {
     knob: { mode: state.knobMode, press: state.knobPress, pressExpr: state.knobPressExpr, up: state.knobUp, down: state.knobDown },
     repeat: { enabled: sp.repeatEnabled, delayMs: sp.repeatDelay, rateHz: sp.repeatRate },
     mouse: { enabled: sp.mouseEnabled, holdKey: sp.mouseKey, speed: sp.mouseSpeed },
-    swaps: { preset: sp.swapPreset }
+    swaps: { preset: sp.swapPreset },
+    modTap: { enabled: !!sp.modTapEnabled, triggerKey: sp.modTapTrigger || 'CAPSLOCK', tapKey: sp.modTapTap || 'ESC', holdKey: sp.modTapHold || 'LEFTCTRL', thresholdMs: sp.modTapThresh || 200 }
   };
 }
 function syncSpecialControls() {
@@ -285,6 +286,18 @@ function syncSpecialControls() {
   if (els.rangeSpecialMouseSpeed) els.rangeSpecialMouseSpeed.value = String(sp.mouseSpeed);
   if (els.valSpecialMouseSpeed) els.valSpecialMouseSpeed.textContent = String(sp.mouseSpeed);
   if (els.selectSpecialSwapPreset) els.selectSpecialSwapPreset.value = sp.swapPreset;
+  const swMt = document.getElementById('swSpecialModTap');
+  const selMtTrig = document.getElementById('selectModTapTrigger');
+  const selMtTap = document.getElementById('selectModTapTap');
+  const selMtHold = document.getElementById('selectModTapHold');
+  const rngMt = document.getElementById('rangeModTapThresh');
+  const valMt = document.getElementById('valModTapThresh');
+  if (swMt) swMt.checked = !!sp.modTapEnabled;
+  if (selMtTrig) selMtTrig.value = sp.modTapTrigger || 'CAPSLOCK';
+  if (selMtTap) selMtTap.value = sp.modTapTap || 'ESC';
+  if (selMtHold) selMtHold.value = sp.modTapHold || 'LEFTCTRL';
+  if (rngMt) rngMt.value = String(sp.modTapThresh || 200);
+  if (valMt) valMt.textContent = `${sp.modTapThresh || 200} ms`;
 }
 function applyBridgeConfigToState(cfg) {
   if (!cfg || typeof cfg !== 'object') return;
@@ -313,6 +326,13 @@ function applyBridgeConfigToState(cfg) {
     if (Number.isFinite(cfg.mouse.speed)) sp.mouseSpeed = Math.max(4, Math.min(30, cfg.mouse.speed));
   }
   if (cfg.swaps && ['none', 'caps-ctrl', 'alt-win', 'ctrl-alt'].includes(cfg.swaps.preset)) sp.swapPreset = cfg.swaps.preset;
+  if (cfg.modTap) {
+    if (typeof cfg.modTap.enabled === 'boolean') sp.modTapEnabled = cfg.modTap.enabled;
+    if (typeof cfg.modTap.triggerKey === 'string') sp.modTapTrigger = cfg.modTap.triggerKey;
+    if (typeof cfg.modTap.tapKey === 'string') sp.modTapTap = cfg.modTap.tapKey;
+    if (typeof cfg.modTap.holdKey === 'string') sp.modTapHold = cfg.modTap.holdKey;
+    if (Number.isFinite(cfg.modTap.thresholdMs)) sp.modTapThresh = Math.max(100, Math.min(400, cfg.modTap.thresholdMs));
+  }
   syncControlsFromState();
   saveSession();
   updateBridgeStageHighlights();
@@ -3923,6 +3943,94 @@ function initDeckExtras() {
   document.getElementById('deckThemeToggle')?.addEventListener('click', () => {
     const next = document.documentElement.dataset.kbtheme === 'black' ? 'white' : 'black';
     document.querySelector(`.kbtheme-btn[data-kb="${next}"]`)?.click();
+  });
+
+  // Mod-Tap controls -> Ronin Bridge
+  const swMt = document.getElementById('swSpecialModTap');
+  const selMtTrig = document.getElementById('selectModTapTrigger');
+  const selMtTap = document.getElementById('selectModTapTap');
+  const selMtHold = document.getElementById('selectModTapHold');
+  const rngMt = document.getElementById('rangeModTapThresh');
+  const valMt = document.getElementById('valModTapThresh');
+  swMt?.addEventListener('change', () => { state.special.modTapEnabled = !!swMt.checked; saveSession(); queueBridgePost(); });
+  selMtTrig?.addEventListener('change', () => { state.special.modTapTrigger = selMtTrig.value; saveSession(); queueBridgePost(); });
+  selMtTap?.addEventListener('change', () => { state.special.modTapTap = selMtTap.value; saveSession(); queueBridgePost(); });
+  selMtHold?.addEventListener('change', () => { state.special.modTapHold = selMtHold.value; saveSession(); queueBridgePost(); });
+  rngMt?.addEventListener('input', () => {
+    state.special.modTapThresh = Math.max(100, Math.min(400, parseInt(rngMt.value, 10) || 200));
+    if (valMt) valMt.textContent = `${state.special.modTapThresh} ms`;
+    saveSession(); queueBridgePost();
+  });
+
+  // App Auto-Profiles + Autostart + Headless Tray (Tauri native)
+  const swAppProf = document.getElementById('swAppProfiles');
+  const badgeAppProf = document.getElementById('appProfilesActiveBadge');
+  const inRuleClass = document.getElementById('inputAppRuleClass');
+  const selRuleSocd = document.getElementById('selectAppRuleSocd');
+  const selRuleKnob = document.getElementById('selectAppRuleKnob');
+  const btnAddRule = document.getElementById('btnAddAppRule');
+  const listRules = document.getElementById('appRulesList');
+  let appProfilesCfg = { enabled: false, rules: [] };
+  const renderAppRules = () => {
+    if (swAppProf) swAppProf.checked = !!appProfilesCfg.enabled;
+    if (badgeAppProf) badgeAppProf.textContent = appProfilesCfg.enabled ? 'Watching' : 'Off';
+    if (!listRules) return;
+    listRules.innerHTML = '';
+    appProfilesCfg.rules.forEach((r, idx) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:#141418;border:1px solid #222229;font-size:12px;';
+      const meta = [r.socdMode ? `SOCD:${r.socdMode}` : '', r.knobMode ? `Knob:${r.knobMode}` : ''].filter(Boolean).join(' · ') || 'No changes';
+      row.innerHTML = `<span><strong>${r.matchClass}</strong> <span style="color:var(--muted)">(${meta})</span></span>`;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn-action-secondary btn-xs';
+      del.textContent = '×';
+      del.addEventListener('click', async () => {
+        appProfilesCfg.rules.splice(idx, 1);
+        await saveAppProfiles();
+      });
+      row.appendChild(del);
+      listRules.appendChild(row);
+    });
+  };
+  const saveAppProfiles = async () => {
+    renderAppRules();
+    const inv = tauriInvoke();
+    if (inv) { try { appProfilesCfg = await inv('app_profiles_set', { cfg: appProfilesCfg }); renderAppRules(); } catch {} }
+  };
+  if (tauriInvoke()) {
+    tauriInvoke()('app_profiles_get').then((c) => { if (c) { appProfilesCfg = c; renderAppRules(); } }).catch(() => {});
+    window.__TAURI__?.event?.listen('ronin://app-profile-matched', (ev) => {
+      const cls = ev?.payload?.class;
+      if (badgeAppProf && cls) badgeAppProf.textContent = `Matched: ${cls}`;
+      pollBridge(true);
+    });
+    const tgAuto = document.getElementById('toggleAutostart');
+    const tgHeadless = document.getElementById('toggleHeadlessTray');
+    tauriInvoke()('autostart_get').then((v) => { if (tgAuto) tgAuto.checked = !!v; }).catch(() => {});
+    tauriInvoke()('tray_prefs_get').then((v) => { if (tgHeadless) tgHeadless.checked = !!v; }).catch(() => {});
+    tgAuto?.addEventListener('change', async () => {
+      try {
+        const res = await tauriInvoke()('autostart_set', { enabled: !!tgAuto.checked });
+        showToast(res ? 'Autostart enabled' : 'Autostart disabled', res ? 'Ronin Deck will start minimized in tray on login.' : 'Removed login autostart entry.', 'success');
+      } catch (e) { tgAuto.checked = !tgAuto.checked; showToast('Autostart error', String(e), 'warning'); }
+    });
+    tgHeadless?.addEventListener('change', async () => {
+      const res = await tauriInvoke()('tray_prefs_set', { headless: !!tgHeadless.checked });
+      showToast(res ? 'Ultra-low RAM tray enabled' : 'Instant tray hide enabled', res ? 'Closing the window unloads the UI (~10 MB RAM); click the tray icon to reopen.' : 'Closing the window hides it with animations paused.', 'info');
+    });
+  }
+  swAppProf?.addEventListener('change', () => { appProfilesCfg.enabled = !!swAppProf.checked; saveAppProfiles(); });
+  btnAddRule?.addEventListener('click', () => {
+    const cls = (inRuleClass?.value || '').trim();
+    if (!cls) return;
+    appProfilesCfg.rules.push({
+      matchClass: cls,
+      socdMode: selRuleSocd?.value || null,
+      knobMode: selRuleKnob?.value || null,
+    });
+    if (inRuleClass) inRuleClass.value = '';
+    saveAppProfiles();
   });
 
   // Floating Demo Mode connect button
