@@ -3854,6 +3854,62 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initDeckExtras() {
+  // Collapsible second sidebar (hover to reveal)
+  const sidebarToggle = document.getElementById('deckSidebarToggle');
+  const applySidebarCollapsed = (collapsed) => {
+    if (collapsed) document.documentElement.dataset.deckCollapsed = '1';
+    else delete document.documentElement.dataset.deckCollapsed;
+    if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  };
+  applySidebarCollapsed(localStorage.getItem('ronin-deck-collapsed') === '1');
+  sidebarToggle?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.deckCollapsed !== '1';
+    applySidebarCollapsed(next);
+    localStorage.setItem('ronin-deck-collapsed', next ? '1' : '0');
+  });
+
+  // Adjustable keyboard stage / settings panel split (slider + live drag handle)
+  const rangeStage = document.getElementById('rangeDeckStageSize');
+  const valStage = document.getElementById('valDeckStageSize');
+  const btnResetStage = document.getElementById('btnResetDeckStage');
+  const splitHandle = document.getElementById('deckSplitHandle');
+  let stageScale = Math.min(1.25, Math.max(0.55, parseFloat(localStorage.getItem('ronin-deck-stage-scale') || '1') || 1));
+  const applyStageScale = (scale, persist = true) => {
+    stageScale = Math.min(1.25, Math.max(0.55, Math.round(scale * 100) / 100));
+    document.documentElement.style.setProperty('--deck-stage-scale', String(stageScale));
+    const pct = Math.round(stageScale * 100);
+    if (rangeStage) {
+      rangeStage.value = String(Math.round(pct / 5) * 5);
+      rangeStage.style.setProperty('--pct', `${((pct - 55) / 70) * 100}%`);
+    }
+    if (valStage) valStage.textContent = `${pct}%`;
+    if (persist) localStorage.setItem('ronin-deck-stage-scale', String(stageScale));
+  };
+  applyStageScale(stageScale, false);
+  rangeStage?.addEventListener('input', () => applyStageScale((parseInt(rangeStage.value, 10) || 100) / 100));
+  btnResetStage?.addEventListener('click', () => applyStageScale(1));
+  splitHandle?.addEventListener('dblclick', () => applyStageScale(1));
+  splitHandle?.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const startY = e.clientY;
+    const startScale = stageScale;
+    document.documentElement.classList.add('is-splitting');
+    splitHandle.setPointerCapture?.(e.pointerId);
+    const onMove = (ev) => applyStageScale(startScale + (ev.clientY - startY) / 360, false);
+    const onUp = (ev) => {
+      document.documentElement.classList.remove('is-splitting');
+      applyStageScale(stageScale, true);
+      splitHandle.removeEventListener('pointermove', onMove);
+      splitHandle.removeEventListener('pointerup', onUp);
+      splitHandle.removeEventListener('pointercancel', onUp);
+      try { splitHandle.releasePointerCapture?.(ev.pointerId); } catch {}
+    };
+    splitHandle.addEventListener('pointermove', onMove);
+    splitHandle.addEventListener('pointerup', onUp);
+    splitHandle.addEventListener('pointercancel', onUp);
+  });
+
   // Floating board shell toggle (White / Black)
   document.getElementById('deckThemeToggle')?.addEventListener('click', () => {
     const next = document.documentElement.dataset.kbtheme === 'black' ? 'white' : 'black';

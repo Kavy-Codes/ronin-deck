@@ -153,6 +153,10 @@
         <button type="button" class="deck-cat-btn" data-cat="lighting" title="RGB Lighting" aria-label="RGB Lighting"><i data-icon="bulb"></i></button>
         <button type="button" class="deck-cat-btn" data-cat="bridge" title="Bridge &amp; Macros" aria-label="Bridge &amp; Macros"><i data-icon="bolt"></i></button>
         <button type="button" class="deck-cat-btn" data-cat="settings" title="Device &amp; App" aria-label="Device &amp; App"><i data-icon="settings"></i></button>
+        <span class="deck-rail-sep" aria-hidden="true"></span>
+        <button type="button" class="deck-cat-btn deck-collapse-btn" id="deckSidebarToggle" title="Collapse / expand sidebar (hover to peek)" aria-label="Toggle sidebar panel" aria-expanded="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
       </div>
 
       <nav class="sidebar-nav device-disconnected" id="sidebarNav" aria-label="Sections" data-active-cat="keymap">
@@ -260,6 +264,10 @@
         <button type="button" class="deck-theme-fab" id="deckThemeToggle" title="Toggle White / Black keyboard shell" aria-label="Toggle keyboard shell theme">
           <i data-icon="moon" data-size="18"></i>
         </button>
+      </div>
+
+      <div class="deck-split-handle" id="deckSplitHandle" title="Drag to resize keyboard &amp; panel split (double-click to reset)" role="separator" aria-orientation="horizontal" tabindex="0">
+        <span class="deck-split-pill"></span>
       </div>
 
       <div class="demo-mode-pill" id="demoModePill">
@@ -1487,7 +1495,18 @@
             <button type="button" class="layout-switch-btn active" data-layout="sidebar" title="Sidebar layout">Sidebar</button>
             <button type="button" class="layout-switch-btn" data-layout="deck" title="Deck layout — icon rail, keyboard pinned on top">Deck</button>
           </div>
-              <p class="field-hint"><strong>Deck</strong> (default): icon rail with the keyboard pinned on top. <strong>Sidebar</strong>: classic full sidebar. Settings and Special Features hide the pinned board either way.</p>
+              <p class="field-hint"><strong>Deck</strong> (default): icon rail with the keyboard pinned on top. <strong>Sidebar</strong>: classic full sidebar. Settings hides the pinned board cleanly.</p>
+            </div>
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="rangeDeckStageSize">Keyboard &amp; panel split</label>
+                <span class="level-value" id="valDeckStageSize">100%</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input type="range" id="rangeDeckStageSize" class="level-range" min="55" max="125" step="5" value="100" style="flex:1;">
+                <button type="button" class="btn-action-secondary" id="btnResetDeckStage" style="padding:6px 12px; font-size:12px;">Reset</button>
+              </div>
+              <p class="field-hint">Shrink the keyboard to give the settings panel more room, or drag the handle right below the keyboard.</p>
             </div>
             <button class="btn-action-secondary" id="btnReadConfig" title="Re-read settings from the keyboard">
               <span><i data-icon="refresh"></i> <span>Read Config</span></span>

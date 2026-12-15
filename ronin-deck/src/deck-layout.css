@@ -14,14 +14,35 @@
 /* Deck stage: hidden in sidebar layout, centered at top in Deck (uses freed header space). */
 #deckStageWrap{display:none; position:relative}
 html[data-layout="deck"] #deckStageWrap{
-  display:block; padding:12px 34px 12px;
-  max-height:480px; opacity:1; transform:translateY(0) scale(1); overflow:hidden;
+  display:block; padding:12px 34px 8px;
+  max-height:calc(480px * var(--deck-stage-scale, 1) + 24px); opacity:1; transform:translateY(0) scale(1); overflow:hidden;
   transition:max-height .32s cubic-bezier(.22,1,.36,1),
              opacity .22s ease,
              transform .32s cubic-bezier(.22,1,.36,1),
              padding .32s cubic-bezier(.22,1,.36,1);
 }
-#keyboardStageDeck{max-width:900px; margin:0 auto; contain:layout style}
+html.is-splitting #deckStageWrap,
+html.is-splitting #keyboardStageDeck{transition:none !important}
+#keyboardStageDeck{
+  max-width:calc(900px * var(--deck-stage-scale, 1)); margin:0 auto; contain:layout style;
+  transition:max-width .24s cubic-bezier(.22,1,.36,1);
+}
+.deck-split-handle{display:none}
+html[data-layout="deck"] .deck-split-handle{
+  display:flex; align-items:center; justify-content:center;
+  height:14px; margin:0 24px 2px 286px; cursor:row-resize; user-select:none; touch-action:none;
+  transition:margin-left .3s cubic-bezier(.22,1,.36,1), opacity .2s ease;
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .deck-split-handle{margin-left:110px}
+html[data-layout="deck"]:has(#tab-settings.active) .deck-split-handle{
+  height:0; margin:0; opacity:0; pointer-events:none; overflow:hidden;
+}
+.deck-split-pill{
+  width:46px; height:4px; border-radius:999px; background:#232329;
+  transition:width .18s ease, background .18s ease, height .18s ease;
+}
+.deck-split-handle:hover .deck-split-pill,
+html.is-splitting .deck-split-pill{width:72px; height:5px; background:#4b4b58}
 #tab-settings #btnReadConfig{display:inline-flex}
 
 /* Floating board White/Black toggle on pinned stage (Deck motif) */
@@ -94,6 +115,23 @@ html[data-layout="deck"] .sidebar{
   height:auto; min-height:240px; max-height:calc(100vh - 108px); overflow:hidden;
   background:#0b0b0d; border:1px solid #1a1a1e; border-radius:24px;
   padding:16px 12px; display:flex; flex-direction:row; align-items:center; gap:10px;
+  transition:width .3s cubic-bezier(.22,1,.36,1), padding .3s cubic-bezier(.22,1,.36,1), border-color .2s ease;
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .sidebar{
+  width:66px !important; padding:16px 12px; gap:0;
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .sidebar:hover,
+html[data-layout="deck"][data-deck-collapsed="1"] .sidebar:focus-within{
+  width:242px !important; gap:10px; border-color:#2a2a32;
+}
+html[data-layout="deck"] .deck-rail-sep{
+  width:22px; height:1px; background:#1c1c22; margin:2px 0;
+}
+html[data-layout="deck"] .deck-collapse-btn svg{
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .deck-collapse-btn svg{
+  transform:rotate(180deg);
 }
 html[data-layout="deck"] .sidebar .sidebar-brand,
 html[data-layout="deck"] .sidebar .device-card,
@@ -122,6 +160,14 @@ html[data-layout="deck"]:has(#tab-settings.active) #deckStageWrap{
 html[data-layout="deck"] .deck-cat-rail{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
   padding-right:10px; border-right:1px solid #18181c; flex:none; align-self:stretch;
+  transition:padding .28s cubic-bezier(.22,1,.36,1), border-color .22s ease;
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .deck-cat-rail{
+  padding-right:0; border-right-color:transparent;
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .sidebar:hover .deck-cat-rail,
+html[data-layout="deck"][data-deck-collapsed="1"] .sidebar:focus-within .deck-cat-rail{
+  padding-right:10px; border-right-color:#18181c;
 }
 html[data-layout="deck"] .deck-cat-btn{
   width:40px; height:40px; border-radius:50%;
@@ -140,6 +186,15 @@ html[data-layout="deck"] .deck-cat-btn.active{background:var(--lime); color:var(
 
 html[data-layout="deck"] .sidebar-nav{
   display:flex; flex-direction:column; justify-content:center; gap:6px; flex:1; min-width:0;
+  opacity:1; transform:translateX(0); max-width:200px;
+  transition:opacity .22s ease, transform .28s cubic-bezier(.22,1,.36,1), max-width .3s cubic-bezier(.22,1,.36,1);
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .sidebar-nav{
+  opacity:0; transform:translateX(-10px); max-width:0; pointer-events:none; overflow:hidden;
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .sidebar:hover .sidebar-nav,
+html[data-layout="deck"][data-deck-collapsed="1"] .sidebar:focus-within .sidebar-nav{
+  opacity:1; transform:translateX(0); max-width:200px; pointer-events:auto; overflow:visible;
 }
 html[data-layout="deck"] .sidebar-nav .nav-item{display:none}
 html[data-layout="deck"] .sidebar-nav[data-active-cat="keymap"] .nav-item[data-cat="keymap"],
@@ -168,11 +223,14 @@ html[data-layout="deck"] .nav-item::after{display:none !important}
 html[data-layout="deck"] .nav-item:hover{background:#151519; color:#f5f5f7}
 html[data-layout="deck"] .nav-item.active{background:var(--lime); color:var(--on-accent)}
 
-/* Right Dock Card (.view-container): smoothly expands upward when stage slides away */
+/* Right Dock Card (.view-container): smoothly expands upward when stage slides away & wider when sidebar collapses */
 html[data-layout="deck"] .view-container{
   background:#0b0b0d; border:1px solid #1a1a1e; border-radius:24px;
   padding:22px 24px; margin:4px 24px 36px 286px; flex:1; min-height:0;
-  transition:margin-top .32s cubic-bezier(.22,1,.36,1);
+  transition:margin-top .32s cubic-bezier(.22,1,.36,1), margin-left .3s cubic-bezier(.22,1,.36,1);
+}
+html[data-layout="deck"][data-deck-collapsed="1"] .view-container{
+  margin-left:110px;
 }
 html[data-layout="deck"]:has(.sidebar-nav.device-disconnected) .view-container{padding-bottom:24px}
 
