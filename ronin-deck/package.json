@@ -1,0 +1,20 @@
+{
+  "name": "ronin-deck",
+  "version": "1.0.0",
+  "description": "Ronin Deck \u2014 WebHID configurator & lighting studio for the EvoFox Ronin TKL (320F:5055)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "evofox",
+    "ronin",
+    "webhid",
+    "keyboard",
+    "keyboard-configurator",
+    "rgb-controller"
+  ],
+  "author": "Kavy Tiwari (Kavy Codes)",
+  "license": "MIT"
+}

@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en" class="is-booting">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ronin Deck — EvoFox Ronin TKL Controller</title>
+  <meta name="description" content="Customise your Amkette EvoFox Ronin 75% Wireless Mechanical Keyboard directly in browser with WebHID. No install: 21 RGB lighting effects, per-key colours, key remapping, device settings, and every official keyboard shortcut.">
+  <meta name="keywords" content="EvoFox Ronin, EvoFox Ronin Wireless, Amkette EvoFox, WebHID keyboard, 75% mechanical keyboard configurator, RGB lighting studio, keyboard shortcuts, Shinetek MCU, browser keyboard driver">
+  <meta name="author" content="Kavy Tiwari">
+  <meta name="creator" content="Kavy Tiwari">
+  <meta name="publisher" content="Kavy Tiwari">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#070708">
+  <meta name="color-scheme" content="dark">
+  <meta name="application-name" content="Ronin Deck">
+  <meta name="apple-mobile-web-app-title" content="Ronin Deck">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EvoFox Ronin WebHID Studio">
+  <meta property="og:url" content="http://localhost:3000/">
+  <meta property="og:title" content="EvoFox Ronin | Wireless WebHID Keyboard Configurator">
+  <meta property="og:description" content="Zero-bloat browser configurator for EvoFox Ronin 75% mechanical keyboard. Customize 21 RGB lighting effects, keycaps, and explore the complete connection shortcut guide.">
+  <meta property="og:image" content="http://localhost:3000/assets/og-banner.jpg">
+  <meta property="og:image:secure_url" content="http://localhost:3000/assets/og-banner.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="EvoFox Ronin 75% Wireless Mechanical Keyboard WebHID Configurator">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="http://localhost:3000/">
+  <meta name="twitter:title" content="EvoFox Ronin | Wireless WebHID Keyboard Configurator">
+  <meta name="twitter:description" content="Direct browser-to-hardware RGB lighting, key remapping, and connection shortcuts guide for EvoFox Ronin 75% wireless keyboard.">
+  <meta name="twitter:image" content="http://localhost:3000/assets/og-banner.jpg">
+
+  <!-- Favicon & PWA Manifest -->
+  <link rel="icon" href="./assets/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./src/fonts.css">
+  <link rel="stylesheet" href="./src/tokens.css">
+  <link rel="stylesheet" href="./src/accent.css">
+  <script>
+    /* Accent boot: apply saved accent before first paint (no lime flash). */
+    try {
+      var __a = localStorage.getItem('ronin-accent');
+      if (__a && /^#[0-9a-f]{6}$/i.test(__a)) {
+        document.documentElement.style.setProperty('--lime', __a);
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="./src/components.css">
+  <link rel="stylesheet" href="./src/motion.css">
+  <link rel="stylesheet" href="./src/toast.css">
+  <link rel="stylesheet" href="./src/backgrounds.css">
+  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/callouts.css">
+  <link rel="stylesheet" href="./src/rgb.css">
+  <link rel="stylesheet" href="./src/pages.css">
+  <link rel="stylesheet" href="./src/shell.css">
+  <link rel="stylesheet" href="./src/hero.css">
+  <link rel="stylesheet" href="./src/brand.css">
+  <link rel="stylesheet" href="./src/feedback.css">
+  <link rel="stylesheet" href="./src/select.css">
+  <link rel="stylesheet" href="./src/dark-polish.css">
+  <link rel="stylesheet" href="./src/deck-layout.css">
+  <link rel="stylesheet" href="./src/kb-themes.css">
+  <script>
+    /* Layout boot: apply saved layout before first paint. */
+    try {
+      var __l = localStorage.getItem('ronin-layout') || 'deck';
+      document.documentElement.dataset.layout = (__l === 'sidebar') ? 'sidebar' : 'deck';
+    } catch (e) { document.documentElement.dataset.layout = 'deck'; }
+    try {
+      var __k = localStorage.getItem('ronin-kbtheme') || 'white';
+      document.documentElement.dataset.kbtheme = (__k === 'black') ? 'black' : 'white';
+    } catch (e) { document.documentElement.dataset.kbtheme = 'white'; }
+  </script>
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Ronin Deck",
+    "url": "http://localhost:3000/",
+    "description": "Browser-based configurator for the EvoFox Ronin TKL (pre-FP, USB 320F:5055) over WebHID, plus host-bridge features: SOCD, knob remap, custom repeat, mouse layer.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows, macOS, Linux, ChromeOS",
+    "browserRequirements": "Requires WebHID-compatible browser (Google Chrome, Microsoft Edge, Opera, Brave)",
+    "author": {
+      "@type": "Person",
+      "name": "Kavy Tiwari"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- First-load splash (src/feedback.css). Fades into the app once it is ready. -->
+  <div class="app-splash" id="appSplash" role="status" aria-live="polite">
+    <div class="brand-loader">
+      <svg class="brand-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="brand-ring-track" cx="60" cy="60" r="52"/><circle class="brand-ring-arc" cx="60" cy="60" r="52" pathLength="100"/></svg>
+      <span class="brand-fox" aria-hidden="true"></span>
+    </div>
+    <div class="splash-word">
+      <strong>Ronin Deck</strong>
+      <span>EvoFox Ronin TKL</span>
+    </div>
+    <div class="splash-bar" aria-hidden="true"><span></span></div>
+    <span class="sr-only">Loading the configurator…</span>
+  </div>
+
+
+  <div class="app-shell">
+    <!-- Sidebar: brand, live device card, grouped navigation, privacy note -->
+    <aside class="sidebar" aria-label="Main">
+      <div class="sidebar-brand">
+        <img class="brand-mark" src="./assets/brand/app-icon.svg" alt="" width="40" height="40">
+        <div class="brand-title-wrap">
+          <span class="brand-name">Ronin Deck</span>
+          <span class="brand-sub">EvoFox Ronin TKL</span>
+        </div>
+      </div>
+
+      <!-- Live device card (filled by updateSidebarDevice in app.js) -->
+      <button type="button" class="device-card" id="sidebarDevice" data-state="off" aria-live="polite">
+        <span class="device-card-icon"><i data-icon="keyboard"></i></span>
+        <span class="device-card-text">
+          <span class="device-card-name">EvoFox Ronin TKL</span>
+          <span class="device-card-status" id="sidebarDeviceStatus">Not connected</span>
+        </span>
+        <span class="device-card-dot" aria-hidden="true"></span>
+        <span class="device-card-meter" id="sidebarDeviceMeter" hidden>
+          <span class="meter-track"><span class="meter-fill" id="sidebarBatteryFill"></span></span>
+          <span class="meter-text" id="sidebarBatteryText">--</span>
+        </span>
+      </button>
+
+      <div class="deck-cat-rail" id="deckCatRail" role="tablist" aria-label="Categories">
+        <button type="button" class="deck-cat-btn active" data-cat="keymap" title="Overview &amp; Keymap" aria-label="Overview &amp; Keymap"><i data-icon="keyboard"></i></button>
+        <button type="button" class="deck-cat-btn" data-cat="lighting" title="RGB Lighting" aria-label="RGB Lighting"><i data-icon="bulb"></i></button>
+        <button type="button" class="deck-cat-btn" data-cat="bridge" title="Bridge &amp; Macros" aria-label="Bridge &amp; Macros"><i data-icon="bolt"></i></button>
+        <button type="button" class="deck-cat-btn" data-cat="settings" title="Device &amp; App" aria-label="Device &amp; App"><i data-icon="settings"></i></button>
+      </div>
+
+      <nav class="sidebar-nav device-disconnected" id="sidebarNav" aria-label="Sections" data-active-cat="keymap">
+        <span class="nav-section">Overview</span>
+        <button class="nav-item active" data-tab="tab-dashboard" data-cat="keymap">
+          <span class="nav-icon"><i data-icon="home"></i></span>
+          <span class="nav-label">Overview</span>
+        </button>
+        <span class="nav-section">Customise</span>
+        <button class="nav-item locked-tab" data-tab="tab-backlight" data-cat="lighting">
+          <span class="nav-icon"><i data-icon="bulb"></i></span>
+          <span class="nav-label">Effects</span><span class="nav-lock" data-tip="Connect your keyboard first" aria-label="Locked until a keyboard is connected"><i data-icon="lock" data-size="14"></i></span>
+        </button>
+        <button class="nav-item locked-tab" data-tab="tab-customrgb" data-cat="lighting">
+          <span class="nav-icon"><i data-icon="palette"></i></span>
+          <span class="nav-label">Per Key RGB</span><span class="nav-lock" data-tip="Connect your keyboard first" aria-label="Locked until a keyboard is connected"><i data-icon="lock" data-size="14"></i></span>
+        </button>
+        <button class="nav-item locked-tab" data-tab="tab-keymap" data-cat="keymap">
+          <span class="nav-icon"><i data-icon="keyboard"></i></span>
+          <span class="nav-label">Key Remapping</span><span class="nav-lock" data-tip="Connect your keyboard first" aria-label="Locked until a keyboard is connected"><i data-icon="lock" data-size="14"></i></span>
+        </button>
+        <button class="nav-item" data-tab="tab-tester" data-cat="keymap">
+          <span class="nav-icon"><i data-icon="chip"></i></span>
+          <span class="nav-label">Key Tester</span>
+        </button>
+        <span class="nav-section">Special</span>
+        <button class="nav-item" data-tab="tab-special" data-cat="bridge">
+          <span class="nav-icon"><i data-icon="bolt"></i></span>
+          <span class="nav-label">Host Bridge</span>
+        </button>
+        <button class="nav-item" data-tab="tab-macros" data-cat="bridge">
+          <span class="nav-icon"><i data-icon="play"></i></span>
+          <span class="nav-label">Macros</span>
+        </button>
+        <span class="nav-section">Manage</span>
+        <button class="nav-item locked-tab" data-tab="tab-profiles" data-cat="settings">
+          <span class="nav-icon"><i data-icon="folder"></i></span>
+          <span class="nav-label">Profiles</span><span class="nav-lock" data-tip="Connect your keyboard first" aria-label="Locked until a keyboard is connected"><i data-icon="lock" data-size="14"></i></span>
+        </button>
+        <button class="nav-item" data-tab="tab-settings" data-cat="settings">
+          <span class="nav-icon"><i data-icon="settings"></i></span>
+          <span class="nav-label">Device &amp; App</span>
+        </button>
+        <span class="nav-section">Help</span>
+        <button class="nav-item" data-tab="tab-guide" data-cat="settings">
+          <span class="nav-icon"><i data-icon="book"></i></span>
+          <span class="nav-label">Guide</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-note">
+          <span class="privacy-icon"><i data-icon="shield"></i></span>
+          <span><strong>Private by design</strong>Runs in your browser. Nothing is tracked.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Container -->
+    <div class="main-wrapper">
+      <!-- Top bar: page title + device status cluster + actions -->
+      <header class="top-header">
+        <div class="header-title-area">
+          <span class="header-eyebrow" id="viewEyebrow">Overview</span>
+          <h2 id="viewHeading">Dashboard</h2>
+          <p id="viewSubheading">Your keyboard at a glance</p>
+        </div>
+
+        <div class="header-telemetry-bar">
+          <span class="save-state is-idle" id="saveState" role="status" aria-live="polite"></span>
+
+          <div class="device-cluster">
+            <button type="button" class="device-pill" id="statusBadge" data-tip="Connection help" aria-describedby="statusText">
+              <span class="device-dot"></span>
+              <span id="statusText">Disconnected</span>
+              <span class="status-help"><i data-icon="help" data-size="14"></i></span>
+            </button>
+
+            <div class="battery-indicator" id="batteryPill" style="display: none;" data-tip="Battery">
+              <div class="battery-shell">
+                <div class="battery-fill" id="batteryFill" style="width: 100%;"></div>
+              </div>
+              <span id="batteryText">100%</span>
+              <span id="chargeIcon" class="charge-icon" style="display: none;"><i data-icon="bolt"></i></span>
+            </div>
+
+            <div class="device-pill fw-pill" id="fwBadge" style="display: none;" data-tip="Firmware version">
+              <i data-icon="chip" data-size="15"></i><span class="fw-label">FW</span> <span id="fwVersion" class="text-mono">--</span>
+            </div>
+          </div>
+
+          <button class="btn-action-secondary btn-guide" id="btnOpenTroubleshoot" title="Shortcuts, modes and connection help">
+            <span><i data-icon="book"></i> <span class="btn-guide-label">Guide</span></span>
+          </button>
+
+          <button class="btn-connect-primary" id="btnConnect">
+            <span><i data-icon="plug"></i> Connect</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <div id="deckStageWrap">
+        <div class="keyboard-stage" id="keyboardStageDeck"></div>
+        <button type="button" class="deck-theme-fab" id="deckThemeToggle" title="Toggle White / Black keyboard shell" aria-label="Toggle keyboard shell theme">
+          <i data-icon="moon" data-size="18"></i>
+        </button>
+      </div>
+
+      <div class="demo-mode-pill" id="demoModePill">
+        <span class="demo-pill-label">DEMO MODE</span>
+        <button type="button" class="demo-pill-btn" id="btnDemoConnect">Connect</button>
+      </div>
+
+      <div class="view-container">
+
+        <!-- VIEW 1: DASHBOARD OVERVIEW -->
+        <div class="tab-pane active" id="tab-dashboard">
+          
+          <!-- Dynamic Environment Compatibility Notice (Mobile / Unsupported Browser / Desktop Ready) -->
+          <div id="envCompatibilityWrap"></div>
+
+          <!-- State A: Disconnected Guided Welcome & Connection Experience -->
+          <div class="dashboard-welcome" id="dashDisconnectedView">
+
+            <!-- Premium Guided Connection Hero Stage -->
+            <div class="connect-stage-hero mesh" id="connectStageHero">
+              
+              <!-- EvoFox Ronin 75% Wireless: accurate illustration with plug states (src/hero.css) -->
+              <div class="ronin-stage">
+                <div class="ronin-scene" id="roninScene" data-state="idle" data-link="usb" role="img"
+                     aria-label="EvoFox Ronin 75% Wireless keyboard with its Type-C cable">
+                  <div class="ronin-cable" id="roninCable">
+                    <div class="ronin-wire"></div>
+                    <div class="ronin-boot"></div>
+                    <div class="ronin-tip"></div>
+                  </div>
+                  <svg class="ronin-signal" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <path style="--i:0" d="M18 24a8.5 8.5 0 0 1 12 0"/>
+                    <path style="--i:1" d="M12 18a17 17 0 0 1 24 0"/>
+                    <path style="--i:2" d="M6 12a25.5 25.5 0 0 1 36 0"/>
+                  </svg>
+                  <div class="ronin-case" id="roninCase">
+                    <span class="ronin-port" title="Type-C port (Fn + 5 for wired mode)"></span>
+                    <div class="ronin-plate"></div>
+                    <!-- keycaps, knob, EVOFOX plate and LED dots are added by renderRoninHero() -->
+                  </div>
+                  <span class="ronin-ripple" aria-hidden="true"></span>
+                  <div class="ronin-floor" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <!-- Guided Action & State Hub -->
+              <div class="connect-action-hub">
+                
+                <!-- Status Pill -->
+                <div class="connect-status-pill" id="connectHeroStatus">
+                  <div class="status-indicator-dot" id="connectHeroStatusDot"></div>
+                  <span id="connectHeroStatusText">Your keyboard isn't connected yet</span>
+                </div>
+
+                <!-- Primary Connect CTA Button -->
+                <button class="btn-connect-hero" id="btnHeroConnect">
+                  <i data-icon="plug" data-size="20"></i>
+                  <span class="btn-hero-text">Connect Keyboard</span>
+                </button>
+
+                <!-- Error state (connection failed): filled by app.js -->
+                <div class="error-card" id="connectErrorCard" role="alert" hidden></div>
+
+                <!-- Guidance Callout: Bluetooth Limitation vs Supported 2.4G/USB -->
+                <div class="connect-guidance-pill">
+                  <span class="guidance-icon"><i data-icon="info"></i></span>
+                  <span class="guidance-text">Configure over <strong>Type-C</strong> <kbd>Fn</kbd>+<kbd>5</kbd>. BT / 2.4 GHz: typing only.</span>
+                </div>
+
+                <!-- Hardware Slot Illumination Tip -->
+                <div class="connect-mode-hint">
+                  <span class="hint-icon"><i data-icon="bulb" data-size="16"></i></span>
+                  <span>Hold <kbd>Fn</kbd>: <kbd>1</kbd>–<kbd>3</kbd> BT · <kbd>4</kbd> 2.4 GHz · <kbd>5</kbd> USB lights up.</span>
+                </div>
+
+                <!-- Mode Slot Quick Selectors -->
+                <div class="hardware-slots-row" id="welcomeSlotsRow">
+                  <div class="slot-pill" data-mode="bt1"><span>Fn+1</span> BT 1</div>
+                  <div class="slot-pill" data-mode="bt2"><span>Fn+2</span> BT 2</div>
+                  <div class="slot-pill" data-mode="bt3"><span>Fn+3</span> BT 3</div>
+                  <div class="slot-pill active is-supported" data-mode="24g"><span>Fn+4</span> 2.4 GHz</div>
+                  <div class="slot-pill is-supported" data-mode="usb"><span>Fn+5</span> Type-C</div>
+                </div>
+
+                <!-- Interactive Mode Explainer Drawer -->
+                <div class="mode-explainer-drawer" id="welcomeModeDrawer">
+                  <div id="welcomeModeContent">
+                    <strong>2.4 GHz Wireless Mode (FN + 4):</strong> Take the 2.4 GHz receiver out of its slot on the keyboard and plug it into your computer, then press <strong>FN + 4</strong>. If the receiver isn’t recognised, long press <strong>FN + 4</strong> until the LED blinks fast. Works with this app.
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- RF Link Offline Notice Banner (Dongle connected, but keyboard in BT mode or sleeping) -->
+            <div class="rf-offline-alert" id="rfOfflineAlert" style="display: none;">
+              <div class="rf-offline-icon"><i data-icon="alert" data-size="26"></i></div>
+              <div class="rf-offline-content">
+                <h4>Receiver found, but the keyboard isn't on 2.4 GHz</h4>
+                <p>It's probably in Bluetooth mode or asleep.</p>
+                <ul>
+                  <li>Press <kbd>Fn</kbd> + <kbd>4</kbd> to switch to 2.4 GHz (hold 3 s to re-pair).</li>
+                  <li>Using the cable instead? Plug it in and press <kbd>Fn</kbd> + <kbd>5</kbd>.</li>
+                  <li>Press any key to wake the keyboard.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 3-Column Connection Method Guidance Cards -->
+            <div class="setup-instructions-grid" id="connectMethodsSection">
+              
+              <!-- 2.4G Wireless Card -->
+              <div class="instruction-card">
+                <div class="instruction-card-header">
+                  <div class="instruction-icon"><i data-icon="signal" data-size="20"></i></div>
+                  <div>
+                    <div class="instruction-title">2.4 GHz Wireless</div>
+                    <div class="instruction-subtitle">USB receiver</div>
+                  </div>
+                </div>
+                <div class="instruction-steps">
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">1</span>
+                    <span>Take the receiver out of its slot on the keyboard and plug it into your computer.</span>
+                  </div>
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">2</span>
+                    <span>Press <kbd>Fn</kbd> + <kbd>4</kbd>. Hold it for 3 s if the receiver needs re-pairing.</span>
+                  </div>
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">3</span>
+                    <span>Configure over wired USB (<strong>Fn + 5</strong>) — this variant has no dongle config channel.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wired USB Card -->
+              <div class="instruction-card">
+                <div class="instruction-card-header">
+                  <div class="instruction-icon"><i data-icon="plug" data-size="20"></i></div>
+                  <div>
+                    <div class="instruction-title">Type-C cable</div>
+                    <div class="instruction-subtitle">Charges while connected</div>
+                  </div>
+                </div>
+                <div class="instruction-steps">
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">1</span>
+                    <span>Plug the cable into the keyboard and your computer.</span>
+                  </div>
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">2</span>
+                    <span>Press <kbd>Fn</kbd> + <kbd>5</kbd> to switch to wired mode.</span>
+                  </div>
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">3</span>
+                    <span>Click <strong>Connect Keyboard</strong> and choose your Ronin (<em>EvoFox Ronin TKL</em>, USB 320F:5055 — switch it to wired Fn + 5 first).</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bluetooth Limitation Notice Card -->
+              <div class="instruction-card bluetooth-limitation-card is-warning">
+                <div class="instruction-card-header">
+                  <div class="instruction-icon"><i data-icon="bluetooth" data-size="20"></i></div>
+                  <div>
+                    <div class="instruction-title">Bluetooth</div>
+                    <div class="instruction-subtitle">Typing only, no setup</div>
+                  </div>
+                </div>
+                <div class="instruction-steps">
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">1</span>
+                    <span><kbd>Fn</kbd> + <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> connect up to three devices for typing.</span>
+                  </div>
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">2</span>
+                    <span>Operating systems don't let browsers send settings to a keyboard over Bluetooth.</span>
+                  </div>
+                  <div class="instruction-step">
+                    <span class="instruction-step-num">3</span>
+                    <span>Switch to 2.4 GHz or wired to change settings, then switch back. Your settings stay on the keyboard.</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Expandable Troubleshooting Diagnostic Helper -->
+            <div class="connect-troubleshoot-drawer" id="connectTroubleshootDrawer">
+              <button class="btn-troubleshoot-toggle" id="btnToggleConnectHelp">
+                <div class="troubleshoot-toggle-label">
+                  <span><i data-icon="help"></i></span>
+                  <strong>Trouble connecting? Quick fixes</strong>
+                </div>
+                <span class="toggle-arrow" id="troubleshootToggleArrow"><i data-icon="chevronDown"></i></span>
+              </button>
+              <div class="troubleshoot-drawer-content" id="troubleshootDrawerContent" style="display: none;">
+                <div class="troubleshoot-grid">
+                  <div class="troubleshoot-item">
+                    <strong>1. Check the power switch</strong>
+                    <p>The ON/OFF switch is on the right edge of the keyboard, next to the <strong>→</strong> key. Set it to <strong>ON</strong> for 2.4 GHz, or plug the Type-C cable in firmly for wired mode.</p>
+                  </div>
+                  <div class="troubleshoot-item">
+                    <strong>2. Wake Up Sleeping RF Link</strong>
+                    <p>If inactive for a few minutes, the Ronin switches to deep sleep to conserve battery. Tap the <strong>Spacebar</strong> once to wake the 2.4GHz link before clicking Connect.</p>
+                  </div>
+                  <div class="troubleshoot-item">
+                    <strong>3. Direct Motherboard USB Port</strong>
+                    <p>If using a USB hub or monitor pass-through, plug the 2.4GHz receiver or USB-C cable directly into a motherboard USB 2.0 or 3.0 port on your PC.</p>
+                  </div>
+                  <div class="troubleshoot-item">
+                    <strong>4. Browser Permissions Dialog</strong>
+                    <p>Ensure you select <em>EvoFox Ronin TKL</em> in the browser prompt and click <strong>Connect</strong>. On this variant configuration works over wired USB only (Fn + 5).</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feature Showcase (3 Columns) -->
+            <div class="feature-showcase-grid">
+              <div class="feature-showcase-card">
+                <h4><i data-icon="bulb"></i> 21 RGB Lighting Effects</h4>
+                <p>Waves, ripples, lasers, spectrum cycles and more, in 7 colours or multicolour, plus a per-key custom mode.</p>
+              </div>
+              <div class="feature-showcase-card">
+                <h4><i data-icon="keyboard"></i> Key Remapping &amp; Onboard Memory</h4>
+                <p>Remap keys on the normal layer and the Fn layer, paint your own per-key colours, and keep it all in the keyboard’s onboard memory.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- State B: Connected Device Overview -->
+          <div class="dashboard-connected" id="dashConnectedView" style="display: none;">
+            
+            <!-- Hardware Status Banner -->
+            <div class="device-telemetry-banner">
+              <div class="telemetry-item-group">
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Status</span>
+                  <div class="telemetry-val">
+                    <span class="status-dot is-success"></span>
+                    <span>Connected</span>
+                  </div>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Connection</span>
+                  <span class="telemetry-val" id="dashConnectedMode">Wired (Type-C)</span>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Battery</span>
+                  <span class="telemetry-val is-key-number" id="dashConnectedBattery">100%</span>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Firmware</span>
+                  <span class="telemetry-val is-mono" id="dashConnectedFw">--</span>
+                </div>
+              </div>
+              <div class="telemetry-action-group">
+                <button class="btn-action-danger" id="btnDashDisconnect">
+                  <span><i data-icon="plug"></i> Disconnect</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Standardized Keyboard Stage Preview -->
+            <div class="surface-card visualizer-card">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <h3>Live preview</h3>
+                  <span class="live-tag">Live</span>
+                </div>
+                <span class="card-subtitle">Click keys to see reactive effects</span>
+              </div>
+              <div class="keyboard-stage" id="keyboardStageDashboard"></div>
+            </div>
+
+            <!-- Hardware Connection & Active Mode Centre -->
+            <div class="surface-card mode-status-center">
+              <div class="mode-status-header">
+                <div class="card-title-group">
+                  <span class="section-icon"><i data-icon="signal"></i></span>
+                  <div>
+                    <h3>Connection</h3>
+                    <p>
+                      USB config · Fn + 5
+                    </p>
+                  </div>
+                </div>
+                <button class="btn-action-secondary btn-sm" id="btnDashOpenGuide">
+                  <i data-icon="book"></i> Shortcuts guide
+                </button>
+              </div>
+
+              <div class="mode-status-grid">
+                <!-- Verified WebHID Pipe Box -->
+                <div class="mode-box verified-box">
+                  <div class="mode-box-label">Connected over</div>
+                  <div class="mode-box-val" id="dashVerifiedPipeVal">
+                    <span class="mode-icon" id="dashVerifiedPipeIcon"><i data-icon="plug" data-size="20"></i></span>
+                    <span id="dashVerifiedPipeTitle">Wired (Type-C)</span>
+                  </div>
+                  <div class="mode-box-sub" id="dashVerifiedPipeDesc">
+                    Type-C cable · PID 0x5055 · charging
+                  </div>
+                  <div class="mode-verified-badge" id="dashVerifiedPipeBadge">
+                    <i data-icon="check"></i> Verified Ronin
+                  </div>
+                </div>
+
+                <!-- Physical Hardware Check Box -->
+                <div class="mode-box physical-box">
+                  <div class="mode-box-label">Check on the keyboard</div>
+                  <div class="physical-tip">
+                    <div class="tip-title"><i data-icon="bulb"></i> Which mode is it in?</div>
+                    <span>Hold <kbd>Fn</kbd>: <kbd>1</kbd>–<kbd>3</kbd> BT · <kbd>4</kbd> 2.4 GHz · <kbd>5</kbd> USB lights up.</span>
+                  </div>
+                  <div class="hardware-slots-row" id="dashSlotsRow">
+                    <div class="slot-pill" data-mode="bt1"><span>Fn+1</span> BT 1</div>
+                    <div class="slot-pill" data-mode="bt2"><span>Fn+2</span> BT 2</div>
+                    <div class="slot-pill" data-mode="bt3"><span>Fn+3</span> BT 3</div>
+                    <div class="slot-pill active" data-mode="24g"><span>Fn+4</span> 2.4G</div>
+                    <div class="slot-pill" data-mode="usb"><span>Fn+5</span> USB</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive Mode Explainer Drawer -->
+              <div class="mode-explainer-drawer" id="dashModeDrawer">
+                <div id="dashModeContent">
+                  <!-- Injected dynamically in app.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick-Access Cards Grid (6 Modules) -->
+            <div class="quick-nav-grid stagger">
+              
+              <!-- Card 1: RGB Lighting -->
+              <div class="quick-nav-card" data-jump="tab-backlight" style="--i: 0" role="button" tabindex="0">
+                <div class="quick-nav-header">
+                  <h4><i data-icon="bulb"></i> RGB Backlight</h4>
+                  <span class="quick-nav-status" id="quickLightStatus">Flow</span>
+                </div>
+                <p class="quick-nav-desc">Effects, brightness, speed, reactive ripples.</p>
+                <div class="quick-nav-footer">
+                  <button class="quick-nav-btn">Open lighting <i data-icon="arrowRight" data-size="16"></i></button>
+                </div>
+              </div>
+
+              <!-- Card 3: Key Remapping -->
+              <div class="quick-nav-card" data-jump="tab-keymap" style="--i: 2" role="button" tabindex="0">
+                <div class="quick-nav-header">
+                  <h4><i data-icon="keyboard"></i> Key Remapping</h4>
+                  <span class="quick-nav-status" id="quickRemapStatus">No remaps yet</span>
+                </div>
+                <p class="quick-nav-desc">Keys, media and Fn-layer bindings.</p>
+                <div class="quick-nav-footer">
+                  <button class="quick-nav-btn">Remap keys <i data-icon="arrowRight" data-size="16"></i></button>
+                </div>
+              </div>
+
+              <!-- Card 4: Custom RGB -->
+              <div class="quick-nav-card" data-jump="tab-customrgb" style="--i: 3" role="button" tabindex="0">
+                <div class="quick-nav-header">
+                  <h4><i data-icon="palette"></i> Custom Per-Key RGB</h4>
+                  <span class="quick-nav-status">Saved on keyboard</span>
+                </div>
+                <p class="quick-nav-desc">Paint per-key colours. Saved on board.</p>
+                <div class="quick-nav-footer">
+                  <button class="quick-nav-btn">Paint keys <i data-icon="arrowRight" data-size="16"></i></button>
+                </div>
+              </div>
+
+              <!-- Card 5: Profiles & Backup -->
+              <div class="quick-nav-card" data-jump="tab-profiles" style="--i: 4" role="button" tabindex="0">
+                <div class="quick-nav-header">
+                  <h4><i data-icon="folder"></i> Profiles & Backup</h4>
+                  <span class="quick-nav-status" id="quickProfileStatus">Default Profile</span>
+                </div>
+                <p class="quick-nav-desc">Presets + JSON backup.</p>
+                <div class="quick-nav-footer">
+                  <button class="quick-nav-btn">Open profiles <i data-icon="arrowRight" data-size="16"></i></button>
+                </div>
+              </div>
+
+              <!-- Card 6: Device Settings -->
+              <div class="quick-nav-card" data-jump="tab-settings" style="--i: 5" role="button" tabindex="0">
+                <div class="quick-nav-header">
+                  <h4><i data-icon="settings"></i> Hardware Settings</h4>
+                  <span class="quick-nav-status" id="quickSettingsStatus">Win on · NKRO</span>
+                </div>
+                <p class="quick-nav-desc">Win lock, WASD, NKRO/6K, rates, reset.</p>
+                <div class="quick-nav-footer">
+                  <button class="quick-nav-btn">Device Settings <i data-icon="arrowRight" data-size="16"></i></button>
+                </div>
+              </div>
+
+            </div>
+
+
+          </div>
+
+        </div>
+
+        <!-- VIEW 2: RGB LIGHTING -->
+        <div class="tab-pane" id="tab-backlight">
+          <!-- Connection Required Banner -->
+          <div class="connection-required-card" id="connReqBacklight">
+            <div class="req-left">
+              <div class="req-icon"><i data-icon="plug"></i></div>
+              <div class="req-content">
+                <h4>Connect your keyboard to start</h4>
+                <p>Plug in the Type-C cable or the 2.4 GHz receiver, then connect to change lighting live.</p>
+              </div>
+            </div>
+            <button class="btn-action-secondary btn-connect-trigger">
+              <i data-icon="plug"></i> Connect keyboard
+            </button>
+          </div>
+
+          <div class="rgb-layout" id="backlightControlGrid">
+
+            <!-- Preview: what's selected, whether it's on the keyboard, live sync, the keyboard -->
+            <section class="surface-card rgb-preview-card" aria-label="Live preview">
+              <div class="rgb-preview-head">
+                <div class="rgb-now">
+                  <span class="rgb-now-icon" id="rgbNowIcon" aria-hidden="true"></span>
+                  <div class="rgb-now-text">
+                    <span class="eyebrow">Selected effect</span>
+                    <h3 id="lblSelectedLightMode">Flow</h3>
+                  </div>
+                  <div class="lighting-state-bar" id="lightingStateBar">
+                    <span class="lighting-state-badge verified" id="badgeHwLightMode"><span>On keyboard</span></span>
+                    <span class="lighting-state-badge pending" id="badgePendingLight" style="display: none;"><span>Not applied yet</span></span>
+                  </div>
+                </div>
+
+                <label class="live-sync-toggle">
+                  <input type="checkbox" class="switch" id="checkLiveSync" checked role="switch" aria-describedby="liveSyncHint">
+                  <span class="live-sync-text">
+                    <strong><i data-icon="bolt" data-size="15"></i> Live Sync</strong>
+                    <small id="liveSyncHint">Your keyboard follows every change</small>
+                  </span>
+                </label>
+                <label class="live-sync-toggle" title="Render preview-only effects (Mic Wave, Knight Rider…) live onto the physical keyboard in Custom mode">
+                  <input type="checkbox" class="switch" id="checkStreamFx" checked role="switch">
+                  <span class="live-sync-text">
+                    <strong><i data-icon="bolt" data-size="15"></i> Stream to keyboard</strong>
+                    <small>Preview effects rendered live on your board</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="keyboard-stage" id="keyboardStageBacklight"></div>
+
+              <div class="rgb-preview-foot">
+                <p id="lightModeDesc" class="rgb-desc"></p>
+                <div class="reactive-guide-bar" id="reactiveGuideBar" style="display: none;">
+                  <div class="reactive-guide-label">
+                    <span class="reactive-pulse-dot"></span>
+                    <span id="reactiveGuideText">Reacts to typing</span>
+                  </div>
+                  <button class="btn-action-secondary btn-xs" id="btnToggleAutoDemo" type="button">
+                    <span>Auto demo</span>
+                  </button>
+                </div>
+                <div class="preset-row" role="group" aria-label="Quick presets">
+                  <span class="preset-label"><i data-icon="sparkle" data-size="15"></i> Presets</span>
+                  <button class="preset-chip" id="presetRainbowWave"><span class="preset-swatch is-rainbow"></span> Rainbow Wave</button>
+                  <button class="preset-chip" id="presetCyberpunk"><span class="preset-swatch is-cyan"></span> Cyber Neon</button>
+                  <button class="preset-chip" id="presetBreathing"><span class="preset-swatch is-pulse"></span> Cyan Pulse</button>
+                  <button class="preset-chip" id="presetStealth"><span class="preset-swatch is-off"></span> Stealth Off</button>
+                </div>
+              </div>
+            </section>
+
+            <div class="rgb-controls">
+              <!-- Effects gallery -->
+              <section class="surface-card rgb-effects-card" aria-labelledby="effectsTitle">
+                <div class="card-header-row">
+                  <h3 id="effectsTitle">Effects</h3>
+                  <span class="card-subtitle">21 effects + Off</span>
+                </div>
+                <div class="effect-filters" id="effectFilters" role="group" aria-label="Filter effects">
+                  <button type="button" class="effect-filter is-on" data-cat="all" aria-pressed="true">All</button>
+                  <button type="button" class="effect-filter" data-cat="waves" aria-pressed="false">Waves</button>
+                  <button type="button" class="effect-filter" data-cat="reactive" aria-pressed="false">Reactive</button>
+                  <button type="button" class="effect-filter" data-cat="ambient" aria-pressed="false">Solid &amp; more</button>
+                </div>
+                <div class="mode-picker-grid" id="modePickerGrid" role="listbox" aria-label="Lighting effects"></div>
+                <select id="lightModeSelect" hidden></select>
+              </section>
+
+              <!-- Adjust: brightness, speed, colour, apply -->
+              <section class="surface-card rgb-adjust-card" aria-labelledby="adjustTitle">
+                <div class="card-header-row">
+                  <h3 id="adjustTitle">Adjust</h3>
+                  <span class="card-subtitle">5 levels each</span>
+                </div>
+
+                <div class="control-field level-field" id="fieldBrightness">
+                  <div class="level-head">
+                    <label for="sliderBrightness"><i data-icon="sun" data-size="16"></i> Brightness</label>
+                    <span class="level-value"><span id="valBrightness" class="control-value">5</span><span class="level-max">/5</span></span>
+                  </div>
+                  <input type="range" class="level-range" id="sliderBrightness" min="1" max="5" step="1" value="5">
+                  <div class="level-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+                </div>
+
+                <div class="control-field level-field" id="fieldSpeed">
+                  <div class="level-head">
+                    <label for="sliderSpeed"><i data-icon="speed" data-size="16"></i> Speed</label>
+                    <span class="level-value"><span id="valSpeed" class="control-value">3</span><span class="level-max">/5</span></span>
+                  </div>
+                  <input type="range" class="level-range" id="sliderSpeed" min="1" max="5" step="1" value="3">
+                  <div class="level-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+                </div>
+
+                <div class="control-field" id="fieldPalette">
+                  <div class="level-head">
+                    <label id="paletteLabel">Colour</label>
+                  </div>
+                  <div class="custom-color-row">
+                    <input type="color" id="lightCustomColor" value="#6d9bff" aria-label="Custom colour">
+                    <input type="text" id="lightCustomHex" value="#6D9BFF" spellcheck="false" aria-label="Custom colour hex">
+                    <span class="field-hint" style="margin:0">Custom</span>
+                  </div>
+                  <div class="palette-row" id="colorPaletteContainer"></div>
+                </div>
+
+                <div class="control-field" id="fieldReactiveBg">
+                  <label>Reactive background</label>
+                  <div class="seg reactive-bg-seg" role="group" aria-label="Reactive background">
+                    <button type="button" class="reactive-bg-btn" data-bg="dim">Dim other keys</button>
+                    <button type="button" class="reactive-bg-btn on" data-bg="off">Off — reactive only</button>
+                  </div>
+                  <p class="field-hint">For Reaction, Ripples, Typing Heat, Mic Wave and Matrix Rain.</p>
+                </div>
+
+                <div class="control-field" id="fieldStreamFps">
+                  <div class="level-head">
+                    <label for="streamFpsRange">Stream FPS</label>
+                    <span class="level-value"><span id="streamFpsVal" class="control-value">30 fps</span></span>
+                  </div>
+                  <input type="range" class="level-range" id="streamFpsRange" min="5" max="60" step="1" value="30">
+                  <div class="level-ticks" aria-hidden="true"><span>5</span><span>20</span><span>40</span><span>60</span></div>
+                  <p class="field-hint">Hardware streaming rate for preview effects. Pipelined diff-writes: sparse effects run far faster than full frames; busy frames drop gracefully.</p>
+                </div>
+
+                <div class="control-field" id="fieldAudioSource">
+                  <label>Audio source (Audio wave / Mic Wave)</label>
+                  <div class="seg audio-source-seg" role="group" aria-label="Audio source">
+                    <button type="button" class="audio-source-btn on" data-src="mic">Microphone</button>
+                    <button type="button" class="audio-source-btn" data-src="system">Tab Audio</button>
+                    <button type="button" class="audio-source-btn" data-src="native">Sys Native</button>
+                    <button type="button" class="audio-source-btn" data-src="sim">Simulated</button>
+                  </div>
+                  <p class="field-hint">System audio: pick a Chrome tab with sound, or Entire Screen with system-audio sharing where supported.</p>
+                </div>
+
+                <div class="control-field" id="fieldEq">
+                  <label>EQ shape</label>
+                  <div class="seg eq-mode-seg" role="group" aria-label="EQ shape">
+                    <button type="button" class="eq-mode-btn" data-eq="bottom">Bottom ↑</button>
+                    <button type="button" class="eq-mode-btn" data-eq="top">Top ↓</button>
+                    <button type="button" class="eq-mode-btn on" data-eq="center">Center</button>
+                    <button type="button" class="eq-mode-btn" data-eq="sides">Sides</button>
+                    <button type="button" class="eq-mode-btn" data-eq="wave">Wave</button>
+                    <button type="button" class="eq-mode-btn" data-eq="peaks">Peaks</button>
+                    <button type="button" class="eq-mode-btn" data-eq="centertop">Center ↓</button>
+                    <button type="button" class="eq-mode-btn" data-eq="bassripple">Bass Ripple</button>
+                    <button type="button" class="eq-mode-btn" data-eq="aurora">Aurora</button>
+                  </div>
+                </div>
+
+                <div class="control-field" id="fieldEqSens">
+                  <div class="level-head">
+                    <label for="eqSensRange">Sensitivity</label>
+                    <span class="level-value"><span id="eqSensVal" class="control-value">100%</span></span>
+                  </div>
+                  <input type="range" class="level-range" id="eqSensRange" min="25" max="300" step="5" value="100">
+                  <div class="level-ticks" aria-hidden="true"><span>25%</span><span>100%</span><span>200%</span><span>300%</span></div>
+                </div>
+
+                <div class="control-field" id="fieldDirection">
+                  <label for="selectDirection">Direction</label>
+                  <select id="selectDirection">
+                    <option value="255">Off / unset</option>
+                    <option value="1">Left → Right</option>
+                    <option value="0">Right → Left</option>
+                    <option value="2">Outer → Inward</option>
+                    <option value="3">Inner → Outward</option>
+                    <option value="4">Top → Bottom</option>
+                    <option value="5">Bottom → Top</option>
+                    <option value="6">Clockwise</option>
+                    <option value="7">Anticlockwise</option>
+                  </select>
+                </div>
+
+                <div class="control-field" id="fieldSnakePad" hidden>
+                  <div class="level-head">
+                    <label>Playable Snake</label>
+                    <span class="level-value">Score: <strong id="snakeScoreVal">0</strong></span>
+                  </div>
+                  <div class="snake-grab-box" id="snakeGrabBox" tabindex="0" role="application" aria-label="Snake game input grabber">
+                    <span id="snakeGrabText">Click here to grab Arrow keys (↑ ↓ ← →)</span>
+                  </div>
+                  <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button type="button" class="btn-action-secondary btn-xs" id="btnSnakeRestart"><i data-icon="refresh"></i> Restart</button>
+                  </div>
+                </div>
+
+                <div class="control-field" id="fieldEqColor">
+                  <label>EQ colour</label>
+                  <div class="seg eq-color-seg" role="group" aria-label="EQ colour">
+                    <button type="button" class="eq-color-btn on" data-eqcolor="rainbow">Rainbow</button>
+                    <button type="button" class="eq-color-btn" data-eqcolor="single">Single colour</button>
+                    <button type="button" class="eq-color-btn" data-eqcolor="gradient">Gradient</button>
+                  </div>
+                </div>
+
+                <div class="control-field" id="fieldEqBeat">
+                  <div class="level-head">
+                    <label for="eqBeatRange">Beat flash</label>
+                    <span class="level-value"><span id="eqBeatVal" class="control-value">35%</span></span>
+                  </div>
+                  <input type="range" class="level-range" id="eqBeatRange" min="0" max="100" step="5" value="35">
+                  <div class="level-ticks" aria-hidden="true"><span>0%</span><span>35%</span><span>70%</span><span>100%</span></div>
+                </div>
+
+                <p class="field-hint" id="modeCapsHint" aria-live="polite"></p>
+
+                <div class="rgb-apply-row">
+                  <button class="btn-action-primary" id="btnApplyLight">
+                    <i data-icon="bolt"></i> Apply to keyboard
+                  </button>
+                  <span class="rgb-apply-hint">Reverse direction with <kbd>Fn</kbd> + <kbd>←</kbd></span>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: KEY REMAPPING -->
+        <div class="tab-pane" id="tab-keymap">
+          <!-- Connection Required Banner -->
+          <div class="connection-required-card" id="connReqKeymap">
+            <div class="req-left">
+              <div class="req-icon"><i data-icon="plug"></i></div>
+              <div class="req-content">
+                <h4>Connect your keyboard to start</h4>
+                <p>Key remaps are saved straight to the keyboard, so it needs to be connected.</p>
+              </div>
+            </div>
+            <button class="btn-action-secondary btn-connect-trigger">
+              <i data-icon="plug"></i> Connect keyboard
+            </button>
+          </div>
+
+          <div class="panel-grid-2col" id="keymapControlGrid">
+            <!-- Left Remap Inspector Column -->
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3>Selected key</h3>
+                <span class="card-subtitle">Normal and Fn layer</span>
+              </div>
+
+              <div class="remap-inspector-box">
+                <div class="remap-inspector-header">
+                  <span class="telemetry-label">Selected key</span>
+                  <span id="inspectorKeyIndex" class="remap-key-index">Click a key</span>
+                </div>
+                <div class="remap-key-badge" id="inspectorKeyName">
+                  <span>None yet</span>
+                </div>
+                <div class="remap-current-binding" id="inspectorCurrentBinding">
+                  Click a key on the keyboard to start
+                </div>
+              </div>
+
+              <div class="control-field remap-layer-field">
+                <label for="selectRemapLayer">Layer</label>
+                <select id="selectRemapLayer">
+                  <option value="0">Normal layer</option>
+                  <option value="1">Fn layer (while holding Fn)</option>
+                </select>
+                <p class="field-hint">Fn layer keys work while Fn is held.</p>
+              </div>
+
+              <div class="remap-action-stack">
+                <button class="btn-action-primary" id="btnOpenRemapPicker">
+                  <span><i data-icon="keyboard"></i> Choose new function</span>
+                </button>
+                <button class="btn-action-danger" id="btnResetRemaps">
+                  <span><i data-icon="refresh"></i> Reset all keys</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Visualizer Column -->
+            <div class="surface-card visualizer-card">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <h3>Pick a key</h3>
+                  <span class="live-tag">79 keys</span>
+                </div>
+                <span class="card-subtitle">Click any key, then choose what it should do</span>
+              </div>
+              <div class="keyboard-stage" id="keyboardStageRemap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KEY MATRIX TESTER -->
+        <div class="tab-pane" id="tab-tester">
+          <div class="panel-grid-2col">
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3>Key Matrix Tester</h3>
+                <button type="button" class="btn-action-secondary btn-xs" id="btnResetTester"><i data-icon="refresh"></i> Reset</button>
+              </div>
+              <div class="tester-metrics">
+                <div class="tester-stat"><span class="tester-stat-label">Last key</span><strong id="testerLastKey">—</strong></div>
+                <div class="tester-stat"><span class="tester-stat-label">HID code</span><strong id="testerLastCode" class="text-mono">—</strong></div>
+                <div class="tester-stat"><span class="tester-stat-label">Tested</span><strong id="testerCount">0 / 79</strong></div>
+                <div class="tester-stat"><span class="tester-stat-label">Peak NKRO</span><strong id="testerPeakNkro">0</strong></div>
+              </div>
+              <p class="field-hint">Press any keys on your keyboard. Tested keys stay marked on the stage above.</p>
+            </div>
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3>Recent Keystrokes</h3>
+                <span class="card-subtitle">Live input stream</span>
+              </div>
+              <div class="tester-history" id="testerHistory">
+                <span class="field-hint">Waiting for keystrokes…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 5: CUSTOM PER-KEY RGB -->
+        <div class="tab-pane" id="tab-customrgb">
+          <!-- Connection Required Banner -->
+          <div class="connection-required-card" id="connReqCustomRgb">
+            <div class="req-left">
+              <div class="req-icon"><i data-icon="plug"></i></div>
+              <div class="req-content">
+                <h4>Connect your keyboard to start</h4>
+                <p>Per-key colours are saved straight to the keyboard, so it needs to be connected.</p>
+              </div>
+            </div>
+            <button class="btn-action-secondary btn-connect-trigger">
+              <i data-icon="plug"></i> Connect keyboard
+            </button>
+          </div>
+
+          <div class="panel-grid-2col" id="customRgbControlGrid">
+            <!-- Left Toolbar Column -->
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3>Brush</h3>
+                <span class="card-subtitle">Saved on the keyboard</span>
+              </div>
+
+              <div class="guidance-banner">
+                <div class="guidance-icon"><i data-icon="palette"></i></div>
+                <div class="guidance-content">
+                  <h4>Paint your keys</h4>
+                  <div class="guidance-pills">
+                    <span class="step-chip"><span class="step-chip-num">1</span> Pick a colour</span>
+                    <span class="step-chip"><span class="step-chip-num">2</span> Click keys</span>
+                    <span class="step-chip"><span class="step-chip-num">3</span> Save to keyboard</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-field">
+                <label>Colour</label>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <input type="color" id="pickerCustomRgb" value="#ff0000">
+                  <span id="brushColorHex" class="color-hex">#FF0000</span>
+                </div>
+              </div>
+
+              <div class="control-field">
+                <label>Keyboard colours</label>
+                <div class="palette-row" id="customRgbSwatches" role="group" aria-label="Brush colours">
+                  <!-- Lime + the keyboard's own colours (COLOR_PALETTE), added by app.js -->
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem;">
+                <button class="btn-action-secondary" id="btnSetAllKeys" style="height: 40px;"><i data-icon="grid"></i> Fill all keys</button>
+                <button class="btn-action-secondary" id="btnUndoCustomRgb" style="height: 40px;"><i data-icon="undo"></i> Undo</button>
+              </div>
+
+              <button class="btn-action-primary" id="btnUploadCustomRgb" style="margin-top: 1rem; height: 44px;">
+                <i data-icon="save"></i> Save to keyboard
+              </button>
+            </div>
+
+            <!-- Right Visualizer Column -->
+            <div class="surface-card visualizer-card">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <h3>Paint the keyboard</h3>
+                  <span class="live-tag">Paint</span>
+                </div>
+                <span class="card-subtitle">Click and drag to paint · click a painted key to erase</span>
+              </div>
+              <div class="keyboard-stage" id="keyboardStageCustomRgb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 6: PROFILES & BACKUP (Offline Supported) -->
+        <!-- VIEW: RONIN BRIDGE (host daemon) -->
+        <div class="tab-pane" id="tab-special">
+          <div class="bridge-header">
+            <div class="bridge-title-wrap">
+              <h2>Ronin Bridge</h2>
+              <p>Host-side SOCD, roller remap, repeat rate, mouse layer, and key swaps.</p>
+            </div>
+            <details class="bridge-pill-details">
+              <summary class="bridge-status-pill" title="Click to view launch command &amp; connection controls">
+                <span class="bridge-dot" id="bridgeDot"></span>
+                <span id="bridgeStatusText">Checking bridge…</span>
+                <i data-icon="chevronDown" data-size="14"></i>
+              </summary>
+              <div class="bridge-pill-drawer">
+                <pre id="bridgeCommand" style="color:var(--text)">python3 ~/ronin-software/native/ronin-bridge.py</pre>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn-action-secondary btn-xs" id="btnCopyBridgeCommand">Copy command</button>
+                  <button type="button" class="btn-action-secondary btn-xs" id="btnBridgeRecheck">Recheck connection</button>
+                  <span class="field-hint" id="bridgeApplyState" style="margin:0;"></span>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="special-grid">
+            <div class="surface-card" title="Cancel opposite movement keys in real time">
+              <div class="card-header-row">
+                <h3><i data-icon="bolt"></i> SOCD Cleaning</h3>
+              </div>
+              <label class="switch-row"><span>Clean opposite keys</span><input type="checkbox" id="swSpecialSocd" class="switch" role="switch" checked></label>
+              <div class="control-field">
+                <label for="selectSpecialSocdMode">Conflict rule</label>
+                <select id="selectSpecialSocdMode">
+                  <option value="last">Last — newest wins (SOCD)</option>
+                  <option value="neutral">Snap Tap / Neutral</option>
+                  <option value="first">First — first input wins</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <label for="inputSpecialSocdPairs">Opposite pairs</label>
+                <input type="text" id="inputSpecialSocdPairs" value="W,S;A,D;LEFT,RIGHT;UP,DOWN" spellcheck="false">
+              </div>
+            </div>
+
+            <div class="surface-card" title="Remap the volume roller scroll &amp; click">
+              <div class="card-header-row">
+                <h3><i data-icon="knob"></i> Volume Roller</h3>
+              </div>
+              <div class="control-field">
+                <label for="selectSpecialKnobMode">Roller turn</label>
+                <select id="selectSpecialKnobMode">
+                  <option value="volume">Volume (stock)</option>
+                  <option value="scroll">Page scroll</option>
+                  <option value="hscroll">Horizontal scroll</option>
+                  <option value="zoom">Ctrl + scroll (zoom)</option>
+                  <option value="brightness">Display brightness</option>
+                  <option value="media">Next / previous track</option>
+                  <option value="custom">Custom keys…</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <label for="selectSpecialKnobPress">Roller press</label>
+                <select id="selectSpecialKnobPress">
+                  <option value="default">Mode default</option>
+                  <option value="mute">Mute</option>
+                  <option value="playpause">Play / pause</option>
+                  <option value="middle">Middle mouse click</option>
+                  <option value="left">Left mouse click</option>
+                  <option value="prtsc">Print Screen</option>
+                  <option value="none">Nothing</option>
+                  <option value="chord">Custom keys…</option>
+                </select>
+              </div>
+              <div class="control-field" id="fieldSpecialKnobPressExpr" hidden>
+                <label for="inputSpecialKnobPressExpr">Press keys</label>
+                <input type="text" id="inputSpecialKnobPressExpr" value="CTRL+0" spellcheck="false">
+              </div>
+              <div class="control-field" id="fieldSpecialKnobUp" hidden>
+                <label for="inputSpecialKnobUp">Clockwise keys</label>
+                <input type="text" id="inputSpecialKnobUp" value="CTRL+TAB" spellcheck="false">
+              </div>
+              <div class="control-field" id="fieldSpecialKnobDown" hidden>
+                <label for="inputSpecialKnobDown">Counter-clockwise keys</label>
+                <input type="text" id="inputSpecialKnobDown" value="CTRL+SHIFT+TAB" spellcheck="false">
+              </div>
+            </div>
+
+            <div class="surface-card" title="Override OS kernel key repeat timing">
+              <div class="card-header-row">
+                <h3><i data-icon="speed"></i> Key Repeat</h3>
+              </div>
+              <label class="switch-row"><span>Custom repeat rate</span><input type="checkbox" id="swSpecialRepeat" class="switch" role="switch"></label>
+              <div class="control-field">
+                <div class="level-head">
+                  <label for="rangeSpecialRepeatDelay">Repeat delay</label>
+                  <span class="level-value"><span id="valSpecialRepeatDelay" class="control-value">400 ms</span></span>
+                </div>
+                <input type="range" class="level-range" id="rangeSpecialRepeatDelay" min="150" max="1000" step="10" value="400">
+              </div>
+              <div class="control-field">
+                <div class="level-head">
+                  <label for="rangeSpecialRepeatRate">Repeat rate</label>
+                  <span class="level-value"><span id="valSpecialRepeatRate" class="control-value">30 /s</span></span>
+                </div>
+                <input type="range" class="level-range" id="rangeSpecialRepeatRate" min="5" max="60" step="1" value="30">
+              </div>
+            </div>
+
+            <div class="surface-card" title="Hold a key to move cursor with WASD/arrows">
+              <div class="card-header-row">
+                <h3><i data-icon="layers"></i> Mouse Layer</h3>
+              </div>
+              <label class="switch-row"><span>Hold-key mouse layer</span><input type="checkbox" id="swSpecialMouse" class="switch" role="switch"></label>
+              <div class="control-field">
+                <label for="selectSpecialMouseKey">Hold key</label>
+                <select id="selectSpecialMouseKey">
+                  <option value="SCROLLLOCK">Scroll Lock</option>
+                  <option value="F13">F13</option>
+                  <option value="F14">F14</option>
+                  <option value="MENU">Menu</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <div class="level-head">
+                  <label for="rangeSpecialMouseSpeed">Cursor speed</label>
+                  <span class="level-value"><span id="valSpecialMouseSpeed" class="control-value">12</span></span>
+                </div>
+                <input type="range" class="level-range" id="rangeSpecialMouseSpeed" min="4" max="30" step="1" value="12">
+              </div>
+            </div>
+
+            <div class="surface-card" title="Instant host-level key swaps">
+              <div class="card-header-row">
+                <h3><i data-icon="refresh"></i> Key Swaps</h3>
+              </div>
+              <div class="control-field">
+                <label for="selectSpecialSwapPreset">Swap preset</label>
+                <select id="selectSpecialSwapPreset">
+                  <option value="none">None</option>
+                  <option value="caps-ctrl">Caps Lock ⇄ Left Ctrl</option>
+                  <option value="alt-win">Left Alt ⇄ Left Win</option>
+                  <option value="ctrl-alt">Left Ctrl ⇄ Left Alt</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="surface-card" title="Stream PipeWire/Pulse system audio to Mic Wave">
+              <div class="card-header-row">
+                <h3><i data-icon="volume"></i> System Audio</h3>
+              </div>
+              <div class="control-field">
+                <button type="button" class="btn-action-secondary" id="btnSpecialAudioUse" style="width:100%;"><i data-icon="music"></i> Use Sys Native for Mic Wave</button>
+              </div>
+              <code style="display:block; font-size:11.5px; color:var(--muted); margin-top:8px; word-break:break-all;">python3 ~/ronin-software/native/audio-bridge.py</code>
+            </div>
+          </div>
+
+          <details class="raw-bytes-details" style="margin-top:14px;">
+            <summary>About Ronin Bridge &amp; detailed docs</summary>
+            <div style="margin-top:10px; font-size:12.5px; color:var(--muted); line-height:1.6;">
+              <p style="margin:0 0 6px;"><strong>SOCD Cleaning:</strong> With <em>Last</em>, pressing D while holding A cancels A and registers D; releasing D hands back to A. <em>Snap Tap</em> cancels both until one releases.</p>
+              <p style="margin:0 0 6px;"><strong>Mouse Layer:</strong> While holding the trigger key, WASD / Arrows move the cursor, Space / Q = Left Click, E = Right Click.</p>
+              <p style="margin:0;"><strong>System Audio:</strong> Runs in <code>audio-bridge.py</code> over <code>ws://127.0.0.1:8765</code> for low-latency PipeWire/Pulse monitor EQ without browser tab-share dialogs.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- MACROS (M0..M6) -->
+        <div class="tab-pane" id="tab-macros">
+          <div class="panel-grid-2col">
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3>Macro Slots</h3>
+                <span class="card-subtitle">M0 – M6</span>
+              </div>
+              <div class="macro-slot-bar" id="macroSlotBar" role="tablist" aria-label="Macro slots">
+                <button type="button" class="macro-slot-btn active" data-macro="0">M0</button>
+                <button type="button" class="macro-slot-btn" data-macro="1">M1</button>
+                <button type="button" class="macro-slot-btn" data-macro="2">M2</button>
+                <button type="button" class="macro-slot-btn" data-macro="3">M3</button>
+                <button type="button" class="macro-slot-btn" data-macro="4">M4</button>
+                <button type="button" class="macro-slot-btn" data-macro="5">M5</button>
+                <button type="button" class="macro-slot-btn" data-macro="6">M6</button>
+              </div>
+              <div class="control-field" style="margin-top:14px;">
+                <label for="inputMacroName">Macro name</label>
+                <input type="text" id="inputMacroName" placeholder="e.g. Quick Buy / Build">
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                <button type="button" class="btn-action-primary" id="btnMacroRecord"><i data-icon="play"></i> <span>Record</span></button>
+                <button type="button" class="btn-action-secondary" id="btnMacroClear"><i data-icon="trash"></i> Clear</button>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3 id="macroActiveTitle">Macro — M0</h3>
+                <span class="card-subtitle" id="macroStepCount">0 steps</span>
+              </div>
+              <div class="macro-timeline" id="macroTimeline">
+                <span class="field-hint">No keys recorded. Press Record to start.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-profiles">
+          <div class="surface-card" style="margin-bottom: 16px;">
+            <div class="card-header-row">
+              <h3>Onboard Hardware Slots</h3>
+              <span class="card-subtitle">Stored in keyboard flash</span>
+            </div>
+            <div class="hw-profile-row">
+              <div class="layout-switcher" id="hwProfileSlots" role="group" aria-label="Hardware Profile Slots">
+                <button type="button" class="layout-switch-btn active" data-hwprofile="0">Profile 1</button>
+                <button type="button" class="layout-switch-btn" data-hwprofile="1">Profile 2</button>
+                <button type="button" class="layout-switch-btn" data-hwprofile="2">Profile 3</button>
+              </div>
+              <span class="field-hint" style="margin:0;">Active onboard slot reported by firmware (`func[0]`).</span>
+            </div>
+          </div>
+          <div class="panel-grid-2col">
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3>Named Profiles</h3>
+                <span class="card-subtitle">Kept in this browser</span>
+              </div>
+              
+              <div class="control-field">
+                <label for="selectProfileList">Active Profile</label>
+                <div class="field-row">
+                  <select id="selectProfileList">
+                    <option value="default">Default Profile</option>
+                    <option value="gaming">Gaming FPS</option>
+                    <option value="night">Nocturnal Coding</option>
+                  </select>
+                  <button class="btn-action-danger field-icon-btn" id="btnDeleteProfile" aria-label="Delete profile" data-tip="Delete profile"><i data-icon="trash"></i></button>
+                </div>
+              </div>
+
+              <div class="control-field">
+                <label>Create New Profile</label>
+                <div class="field-row">
+                  <input type="text" id="inputNewProfileName" placeholder="e.g. Competitive Valorant">
+                  <button class="btn-action-secondary field-btn" id="btnCreateProfile"><i data-icon="plus"></i> Add</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3>Backup & Restore</h3>
+                <span class="card-subtitle">Share or restore as a file</span>
+              </div>
+              <p class="modal-body-text">
+                Export your lighting configurations, per-key RGB artwork, and custom key remaps as a standalone backup file, or restore a previously saved JSON profile. Works 100% offline.
+              </p>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <button class="btn-action-primary" id="btnExportProfileJson" style="height: 42px; padding: 0 18px; width: auto;"><i data-icon="download"></i> Export Profile JSON</button>
+                <button class="btn-action-secondary" id="btnImportProfileJson" style="height: 42px; padding: 0 18px; width: auto;"><i data-icon="upload"></i> Import Profile JSON</button>
+                <input type="file" id="fileProfileInput" accept=".json" style="display: none;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 7: DEVICE SETTINGS & TERMINAL -->
+        <div class="tab-pane" id="tab-settings">
+          <!-- Connection Required Banner -->
+          <div class="connection-required-card" id="connReqSettings">
+            <div class="req-left">
+              <div class="req-icon"><i data-icon="plug"></i></div>
+              <div class="req-content">
+                <h4>Connect your keyboard to start</h4>
+                <p>Win lock, WASD, conflict mode and raw rate fields are stored on the keyboard, so it needs to be connected.</p>
+              </div>
+            </div>
+            <button class="btn-action-secondary btn-connect-trigger">
+              <i data-icon="plug"></i> Connect keyboard
+            </button>
+          </div>
+
+          <div class="panel-grid-2col" id="settingsControlGrid">
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h3>Power &amp; Performance</h3>
+                <span class="card-subtitle">Saved on the keyboard</span>
+              </div>
+
+              <div class="control-field">
+                <label for="checkLockWin">Windows key lock</label>
+                <select id="checkLockWin">
+                  <option value="0">Win keys enabled</option>
+                  <option value="1">Win keys locked</option>
+                </select>
+                <p class="field-hint">Same as Fn + Win on the board. Locks the Windows keys so you don't drop out of a game.</p>
+              </div>
+
+              <div class="control-field">
+                <label for="checkWasd">WASD mode</label>
+                <select id="checkWasd">
+                  <option value="0">Off</option>
+                  <option value="1">On — arrows move to WASD cluster</option>
+                </select>
+              </div>
+
+              <div class="control-field">
+                <label for="selectSixKey">Key conflict mode</label>
+                <select id="selectSixKey">
+                  <option value="255">Full NKRO (no conflict)</option>
+                  <option value="1">6-key rollover</option>
+                  <option value="0">Off / unset</option>
+                </select>
+                <p class="field-hint">Raw firmware byte, shown exactly as read (this board currently reports 255).</p>
+              </div>
+
+              <div class="control-field">
+                <label>Polling Rate</label>
+                <div class="layout-switcher" id="reportRatePills" role="group" aria-label="Polling rate presets">
+                  <button type="button" class="layout-switch-btn" data-rate="125">125 Hz</button>
+                  <button type="button" class="layout-switch-btn" data-rate="250">250 Hz</button>
+                  <button type="button" class="layout-switch-btn" data-rate="500">500 Hz</button>
+                  <button type="button" class="layout-switch-btn active" data-rate="1000">1000 Hz</button>
+                </div>
+              </div>
+
+              <details class="raw-bytes-details">
+                <summary>Advanced raw firmware bytes</summary>
+                <div class="raw-bytes-grid">
+                  <div class="control-field">
+                    <label for="inputReportRate">Report rate</label>
+                    <input type="number" id="inputReportRate" min="0" max="255">
+                  </div>
+                  <div class="control-field">
+                    <label for="inputHitRate">Hit rate</label>
+                    <input type="number" id="inputHitRate" min="0" max="255">
+                  </div>
+                  <div class="control-field">
+                    <label for="inputHitDelay">Hit delay</label>
+                    <input type="number" id="inputHitDelay" min="0" max="255">
+                  </div>
+                </div>
+              </details>
+
+              <button class="btn-action-primary" id="btnApplySettings" style="margin-top: 8px;">
+                <i data-icon="save"></i> Save Settings
+              </button>
+            </div>
+
+            <div class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div class="card-header-row">
+                  <h3>Factory Reset & Recovery</h3>
+                  <span class="card-subtitle">Can’t be undone</span>
+                </div>
+                <p class="modal-body-text">
+                  Resets all key assignments, restores the default lighting, clears custom macros and resets the power settings. Same as holding <strong>Fn + Esc</strong> for 5 seconds.
+                </p>
+              </div>
+              <button class="btn-action-danger" id="btnFactoryReset">
+                <span><i data-icon="alert"></i> Restore Factory Defaults</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card" id="appearanceCard">
+            <div class="card-header-row">
+              <h3>Appearance &amp; Layout</h3>
+              <span class="card-subtitle">Saved on this device</span>
+            </div>
+            <div class="control-field">
+              <label>Accent colour</label>
+          <div class="accent-picker" data-tip="Accent colour — your choice, saved on this device">
+            <span class="accent-label">Accent</span>
+            <input type="color" id="accentPicker" value="#f5f5f7" aria-label="Accent colour">
+            <span class="accent-presets">
+              <button type="button" class="accent-preset active" data-color="#f5f5f7" style="background:#f5f5f7" title="White (default)"></button>
+              <button type="button" class="accent-preset" data-color="#6d9bff" style="background:#6d9bff" title="Soft blue"></button>
+              <button type="button" class="accent-preset" data-color="#9a7bff" style="background:#9a7bff" title="Violet"></button>
+              <button type="button" class="accent-preset" data-color="#4fd8e8" style="background:#4fd8e8" title="Cyan"></button>
+              <button type="button" class="accent-preset" data-color="#ffb84d" style="background:#ffb84d" title="Amber"></button>
+              <button type="button" class="accent-preset" data-color="#ff7ab0" style="background:#ff7ab0" title="Rose"></button>
+            </span>
+          </div>
+            </div>
+            <div class="control-field">
+              <label>Board colour</label>
+          <div class="layout-switcher" role="group" aria-label="Board colour">
+            <button type="button" class="layout-switch-btn kbtheme-btn" data-kb="black" title="Black board">Black</button>
+            <button type="button" class="layout-switch-btn kbtheme-btn active" data-kb="white" title="White board">White</button>
+          </div>
+              <p class="field-hint">Matches your physical board — white or black shell.</p>
+            </div>
+            <div class="control-field">
+              <label>Layout</label>
+          <div class="layout-switcher" role="group" aria-label="Layout">
+            <button type="button" class="layout-switch-btn active" data-layout="sidebar" title="Sidebar layout">Sidebar</button>
+            <button type="button" class="layout-switch-btn" data-layout="deck" title="Deck layout — icon rail, keyboard pinned on top">Deck</button>
+          </div>
+              <p class="field-hint"><strong>Deck</strong> (default): icon rail with the keyboard pinned on top. <strong>Sidebar</strong>: classic full sidebar. Settings and Special Features hide the pinned board either way.</p>
+            </div>
+            <button class="btn-action-secondary" id="btnReadConfig" title="Re-read settings from the keyboard">
+              <span><i data-icon="refresh"></i> <span>Read Config</span></span>
+            </button>
+            <p class="field-hint" style="margin-top:8px;">Re-reads the current mode, colours and settings from the connected keyboard into the app.</p>
+          </div>
+
+          <!-- Developer log (collapsed: for troubleshooting only) -->
+          <details class="surface-card dev-log">
+            <summary>
+              <span class="dev-log-title"><i data-icon="chip"></i> Developer log</span>
+              <span class="dev-log-hint">What the app and keyboard said to each other. Useful for bug reports.</span>
+              <i data-icon="chevronDown" class="dev-log-chevron"></i>
+            </summary>
+            <div class="dev-log-body">
+              <div class="dev-log-actions"><button class="btn-action-secondary btn-xs" id="btnClearLogs">Clear</button></div>
+              <div class="terminal-card" id="logConsole"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Dedicated Full-Width Tab: Keyboard Quick Guide & Hardware Manual -->
+        <div class="tab-pane" id="tab-guide">
+          <div class="guide-page-container">
+
+            <!-- Hero Header & Amkette Reference -->
+            <div class="guide-page-header">
+              <div class="guide-page-intro">
+                <div class="guide-page-badge">
+                  <span><i data-icon="fox"></i></span>
+                  <span>EvoFox Ronin 75% Wireless</span>
+                </div>
+                <h2>Keyboard guide</h2>
+                <p>Every Fn shortcut, how to switch between Bluetooth, 2.4 GHz and wired, and the physical controls, checked against the official Amkette guide.</p>
+              </div>
+              <div class="guide-header-actions">
+                <a href="https://www.amkette.com/pages/evofox-ronin-wireless-keyboard-help" target="_blank" rel="noopener noreferrer" class="btn-action-secondary">
+                  <span><i data-icon="book"></i> Official Support Manual</span>
+                  <i data-icon="external" data-size="16"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Quick reference: the four most-used shortcut groups -->
+            <div class="quick-ref-grid">
+              <section class="quick-ref-card">
+                <header class="qref-head">
+                  <span class="qref-icon"><i data-icon="signal"></i></span>
+                  <h4>Connect</h4>
+                </header>
+                <ul class="qref-list">
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>1–3</kbd></span><span class="qref-label">Bluetooth</span></li>
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>4</kbd></span><span class="qref-label">2.4 GHz</span></li>
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>5</kbd></span><span class="qref-label">Type-C cable</span></li>
+                </ul>
+              </section>
+              <section class="quick-ref-card">
+                <header class="qref-head">
+                  <span class="qref-icon"><i data-icon="bulb"></i></span>
+                  <h4>Lighting</h4>
+                </header>
+                <ul class="qref-list">
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>\</kbd></span><span class="qref-label">Next effect</span></li>
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>Del</kbd></span><span class="qref-label">Lights on / off</span></li>
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>→</kbd></span><span class="qref-label">Next colour</span></li>
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>↑ ↓</kbd></span><span class="qref-label">Brightness</span></li>
+                </ul>
+              </section>
+              <section class="quick-ref-card">
+                <header class="qref-head">
+                  <span class="qref-icon"><i data-icon="search"></i></span>
+                  <h4>Which mode am I in?</h4>
+                </header>
+                <p class="qref-note">Hold <kbd>Fn</kbd>. The active number key lights up.</p>
+                <ul class="qref-list">
+                  <li><span class="qref-keys"><kbd>1–3</kbd></span><span class="qref-label">Bluetooth</span></li>
+                  <li><span class="qref-keys"><kbd>4</kbd></span><span class="qref-label">2.4 GHz</span></li>
+                  <li><span class="qref-keys"><kbd>5</kbd></span><span class="qref-label">Type-C cable</span></li>
+                </ul>
+              </section>
+              <section class="quick-ref-card">
+                <header class="qref-head">
+                  <span class="qref-icon"><i data-icon="laptop"></i></span>
+                  <h4>System</h4>
+                </header>
+                <ul class="qref-list">
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>A</kbd></span><span class="qref-label">Windows mode</span></li>
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>S</kbd></span><span class="qref-label">Mac mode</span></li>
+                  <li><span class="qref-keys"><kbd>Fn</kbd><span class="qref-plus">+</span><kbd>Win</kbd></span><span class="qref-label">Lock Windows key</span></li>
+                </ul>
+              </section>
+            </div>
+
+            <!-- Hardware Mode Verification Showcase -->
+            <div class="surface-card" style="margin-top: 1.5rem;">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <span class="section-icon"><i data-icon="search"></i></span>
+                  <div>
+                    <h3>Which mode is your keyboard in?</h3>
+                    <p class="modal-subtitle">
+                      See which connection is active, and how to switch
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mode-status-grid" style="margin-top: 1rem;">
+                <!-- WebHID Requirement Note -->
+                <div class="mode-box verified-box">
+                  <div class="mode-box-label">Works with this app</div>
+                  <div class="mode-box-val">
+                    <span class="mode-icon"><i data-icon="signal" data-size="20"></i></span>
+                    <span>2.4 GHz receiver or Type-C cable</span>
+                  </div>
+                  <div class="mode-box-sub">
+                    Change lighting, keys and settings over the 2.4 GHz receiver or the Type-C cable. Browsers can't send settings over Bluetooth.
+                  </div>
+                </div>
+
+                <!-- Physical Mode Verification Check -->
+                <div class="mode-box physical-box">
+                  <div class="mode-box-label">Check on the keyboard</div>
+                  <div class="physical-tip">
+                    <div class="tip-title"><i data-icon="bulb"></i> Hold Fn</div>
+                    <span>Key <kbd>1</kbd>–<kbd>3</kbd> lights for Bluetooth, <kbd>4</kbd> for 2.4 GHz, <kbd>5</kbd> for wired.</span>
+                  </div>
+                  <div class="hardware-slots-row" id="pageSlotsRow">
+                    <div class="slot-pill" data-mode="bt1"><span>Fn+1</span> BT 1</div>
+                    <div class="slot-pill" data-mode="bt2"><span>Fn+2</span> BT 2</div>
+                    <div class="slot-pill" data-mode="bt3"><span>Fn+3</span> BT 3</div>
+                    <div class="slot-pill active" data-mode="24g"><span>Fn+4</span> 2.4G</div>
+                    <div class="slot-pill" data-mode="usb"><span>Fn+5</span> USB</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive Mode Explainer Drawer -->
+              <div class="mode-explainer-drawer" id="pageModeDrawer" style="margin-top: 1rem;">
+                <div id="pageModeContent">
+                  <strong>2.4 GHz Wireless Mode (FN + 4):</strong> Take the 2.4 GHz receiver out of its slot on the keyboard and plug it into your computer, then press <strong>FN + 4</strong>. If the receiver isn’t recognised, long press <strong>FN + 4</strong> until the LED blinks fast. Works with this app.
+                </div>
+              </div>
+            </div>
+
+            <!-- Search & Filters Surface -->
+            <div class="guide-filter-panel" style="margin-top: 1.5rem;">
+              <div class="guide-search-wrap">
+                <span class="guide-search-icon"><i data-icon="search" data-size="16"></i></span>
+                <input type="search" id="pageGuideSearchInput" class="guide-search-input" placeholder="Search shortcuts (e.g. Bluetooth, 2.4G, RGB, Brightness, Mac, Battery, Knob, Reset)..." aria-label="Search shortcuts">
+                <kbd class="guide-search-kbd" aria-hidden="true">/</kbd>
+                <button type="button" class="guide-search-clear" data-clear="pageGuideSearchInput" aria-label="Clear search" data-tip="Clear search" hidden><i data-icon="x" data-size="16"></i></button>
+              </div>
+
+              <div class="guide-categories-nav" id="pageGuideCatNav" style="margin-top: 1rem;">
+                <button class="guide-cat-btn active" data-cat="all"><i data-icon="brand" data-size="16"></i> All Shortcuts (36)</button>
+                <button class="guide-cat-btn" data-cat="connectivity"><i data-icon="signal" data-size="16"></i> Connection Modes (5)</button>
+                <button class="guide-cat-btn" data-cat="detection"><i data-icon="battery" data-size="16"></i> Mode Check &amp; Battery (2)</button>
+                <button class="guide-cat-btn" data-cat="backlight"><i data-icon="bulb" data-size="16"></i> Backlighting (8)</button>
+                <button class="guide-cat-btn" data-cat="system"><i data-icon="settings" data-size="16"></i> OS Mode, Win Lock &amp; Reset (4)</button>
+                <button class="guide-cat-btn" data-cat="hardware"><i data-icon="knob" data-size="16"></i> Volume Knob &amp; Switches (5)</button>
+                <button class="guide-cat-btn" data-cat="multimedia"><i data-icon="music" data-size="16"></i> Media Keys (12)</button>
+              </div>
+            </div>
+
+            <!-- Shortcuts Responsive Grid -->
+            <div class="page-guide-shortcuts-container" id="pageGuideShortcutsContainer" style="margin-top: 1.5rem;">
+              <!-- Injected by JavaScript -->
+            </div>
+
+            <!-- SOCD & Snap Tap (host daemon) -->
+            <div class="surface-card" style="margin-top: 1.5rem;">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <h3>SOCD &amp; Snap Tap — host daemon</h3>
+                  <span class="card-subtitle">Movement-key cleaning on the PC</span>
+                </div>
+              </div>
+              <p class="modal-body-text">
+                Opposite keys (W/S, A/D, arrows) cleaned by <code>native/ronin-bridge.py</code> (one daemon for everything in Special Features) — the keyboard firmware can't do logic, so this runs on the PC and re-emits a virtual keyboard.
+                <strong>Last (SOCD):</strong> hold A, tap D → A cancels, D registers; release D → A resumes. <strong>Snap Tap / Neutral:</strong> conflict cancels <em>both</em> (character stops) until one is released. <strong>First:</strong> first key wins until released.
+              </p>
+              <pre class="dev-log" style="color:var(--text)">python3 ~/ronin-software/native/ronin-bridge.py            # Last (default) + knob/audio
+python3 ~/ronin-software/native/ronin-bridge.py --mode neutral  # Snap Tap style
+python3 ~/ronin-software/native/ronin-bridge.py --mode first
+python3 ~/ronin-software/native/ronin-bridge.py --dry-run       # watch only, no grab</pre>
+              <p class="field-hint">Pairs: W,S;A,D;LEFT,RIGHT;UP,DOWN by default (--pairs to change). WebHID lighting capture is unaffected — it reads hidraw separately. Ctrl+C releases all keys and ungabs safely.</p>
+              <p class="modal-body-text" style="margin-top:10px">
+                <strong>Volume roller:</strong> the same daemon can repurpose it — <code>--knob scroll</code> (page scroll), <code>hscroll</code>, <code>zoom</code> (Ctrl+scroll), <code>brightness</code>, <code>media</code> (track skip), or <code>custom</code> with your own chords (<code>--knob-up CTRL+TAB --knob-down CTRL+SHIFT+TAB</code>). The roller press takes <code>--knob-press mute|playpause|middle|left|prtsc|none</code> or any chord (e.g. <code>CTRL+0</code> to reset zoom). Build the exact command in Device Settings → SOCD card above.
+              </p>
+            </div>
+
+            <!-- Setup Walkthrough & Troubleshooting FAQ -->
+            <div class="guide-faq-section">
+              <h3 class="guide-faq-title">
+                <span><i data-icon="sparkle"></i></span>
+                <span>WebHID Setup &amp; Troubleshooting Guide</span>
+              </h3>
+
+              <div class="guide-steps-grid">
+                <div class="guide-step-card">
+                  <div class="step-num">1</div>
+                  <h4>Select Keyboard Mode</h4>
+                  <p>Press <strong>FN + 4</strong> for 2.4 GHz wireless or <strong>FN + 5</strong> for Type-C wired. Verify by holding <strong>Fn</strong> to see key 4 or 5 light up.</p>
+                </div>
+                <div class="guide-step-card">
+                  <div class="step-num">2</div>
+                  <h4>Plug in Receiver or Cable</h4>
+                  <p>Insert the 2.4 GHz USB receiver into a USB port on your PC, or plug the braided Type-C cable firmly into the keyboard.</p>
+                </div>
+                <div class="guide-step-card">
+                  <div class="step-num">3</div>
+                  <h4>Authorize WebHID</h4>
+                  <p>Click <strong>Connect Device</strong> in this app and select <em>EvoFox Ronin TKL</em> (wired USB, Fn + 5).</p>
+                </div>
+              </div>
+
+              <!-- FAQ Cards -->
+              <div class="guide-faq-grid">
+                <div class="faq-card">
+                  <h4><i data-icon="alert"></i> Why can't I configure over Bluetooth (Fn+1/2/3)?</h4>
+                  <p>Over Bluetooth, your computer doesn’t let browsers reach the keyboard’s settings channel (<code>0xFF02:0x0002</code>), so this app can’t see it. Bluetooth is great for everyday typing; switch to <strong>2.4G (Fn+4)</strong> or <strong>Wired USB (Fn+5)</strong> to tune lighting or remap keys.</p>
+                </div>
+                <div class="faq-card">
+                  <h4><i data-icon="refresh"></i> The 2.4 GHz receiver isn’t recognised</h4>
+                  <p>Long press <strong>FN + 4</strong> until the LED blinks fast, with the receiver plugged in. That re-pairs the keyboard with it.</p>
+                </div>
+                <div class="faq-card">
+                  <h4><i data-icon="alert"></i> How do I perform a complete factory reset?</h4>
+                  <p>Press and hold <strong>FN + Esc</strong> for 5 seconds. This resets all settings to default. You can also use <strong>Restore Factory Defaults</strong> in Device Settings.</p>
+                </div>
+                <div class="faq-card">
+                  <h4><i data-icon="battery"></i> How does battery charging work?</h4>
+                  <p>Charge it with the provided Type-C cable. In Bluetooth mode, the battery percentage shows on the connected device. In 2.4 GHz or wired mode, this app shows it in the top bar.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- App footer: credit on every screen and tab -->
+        <footer class="app-footer">
+          <span class="app-footer-credit">Ronin Deck by <strong>Kavy Tiwari</strong> (Kavy Codes · GitHub)</span>
+          <span class="app-footer-meta">Unofficial &amp; open source (MIT) • 100% offline • Not affiliated with Amkette or EvoFox</span>
+        </footer>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Remap Modal -->
+  <div class="modal-overlay" id="remapModal">
+    <div class="modal-surface is-wide" role="dialog" aria-modal="true" aria-labelledby="modalKeyTitle">
+      <div class="modal-header">
+        <h3 id="modalKeyTitle">Remap Key</h3>
+        <button class="modal-close-btn" id="btnCloseModal" aria-label="Close" data-tip="Close"><i data-icon="x"></i></button>
+      </div>
+      <p id="modalKeyInfo" class="modal-body-text"></p>
+      <div id="remapGroupsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Factory Reset Confirmation Modal -->
+  <div class="modal-overlay" id="resetConfirmModal">
+    <div class="modal-surface" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="section-icon"><i data-icon="alert"></i></span>
+          <h3 id="resetTitle">Confirm Factory Reset</h3>
+        </div>
+        <button class="modal-close-btn" id="btnCloseResetModal" aria-label="Close" data-tip="Close"><i data-icon="x"></i></button>
+      </div>
+      <p class="modal-body-text">
+        Are you sure you want to restore factory defaults? This will erase all custom per-key RGB artwork, clear custom key remaps on both layers, and revert lighting to the factory effect (Corrugated).
+      </p>
+      <div class="modal-actions">
+        <button class="btn-action-secondary" id="btnCancelReset">Cancel</button>
+        <button class="btn-action-danger is-solid" id="btnConfirmReset"><i data-icon="alert"></i> Restore Factory Defaults</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comprehensive Keyboard Quick Guide & Mode Reference Modal -->
+  <div class="modal-overlay" id="troubleshootModal">
+    <div class="modal-surface guide-modal-surface" role="dialog" aria-modal="true" aria-label="Hardware shortcuts and connection centre">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="section-icon"><i data-icon="fox"></i></span>
+          <div>
+            <h3>EvoFox Ronin 75% — Hardware Shortcuts & Connection Centre</h3>
+            <p class="modal-subtitle">
+              Verified against official EvoFox Ronin Wireless Quick Start Guide & Support Manual
+            </p>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="btnCloseTroubleshoot" aria-label="Close Guide" data-tip="Close Guide"><i data-icon="x"></i></button>
+      </div>
+
+      <!-- Live Search Filter -->
+      <div class="guide-search-wrap">
+        <span class="guide-search-icon"><i data-icon="search" data-size="16"></i></span>
+        <input type="search" id="guideSearchInput" class="guide-search-input" placeholder="Search shortcuts (e.g. Bluetooth, 2.4G, RGB, Mac, battery, reset, knob)..." aria-label="Search shortcuts">
+                <kbd class="guide-search-kbd" aria-hidden="true">/</kbd>
+                <button type="button" class="guide-search-clear" data-clear="guideSearchInput" aria-label="Clear search" data-tip="Clear search" hidden><i data-icon="x" data-size="16"></i></button>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="guide-categories-nav" id="guideCatNav">
+        <button class="guide-cat-btn active" data-cat="all"><i data-icon="brand" data-size="16"></i> All Shortcuts</button>
+        <button class="guide-cat-btn" data-cat="connectivity"><i data-icon="signal" data-size="16"></i> Connection Modes</button>
+        <button class="guide-cat-btn" data-cat="detection"><i data-icon="battery" data-size="16"></i> Mode Check &amp; Battery</button>
+        <button class="guide-cat-btn" data-cat="backlight"><i data-icon="bulb" data-size="16"></i> Backlighting</button>
+        <button class="guide-cat-btn" data-cat="system"><i data-icon="settings" data-size="16"></i> OS Mode, Win Lock &amp; Reset</button>
+        <button class="guide-cat-btn" data-cat="hardware"><i data-icon="knob" data-size="16"></i> Volume Knob & Switches</button>
+        <button class="guide-cat-btn" data-cat="multimedia"><i data-icon="music" data-size="16"></i> Media Keys (F-Row)</button>
+      </div>
+
+      <!-- Dynamic Shortcuts List Container -->
+      <div class="guide-shortcuts-list" id="guideShortcutsContainer"></div>
+
+      <!-- Quick Onboarding & Troubleshooting Step-by-Step Card -->
+      <div class="guide-onboarding">
+        <div class="guide-onboarding-head">
+          <span class="guide-onboarding-title"><i data-icon="sparkle"></i> Quick Onboarding: Connecting to this WebHID App</span>
+          <a href="https://www.amkette.com/pages/evofox-ronin-wireless-keyboard-help" target="_blank" rel="noopener noreferrer" class="guide-onboarding-link">
+            Official Amkette Help Page <i data-icon="external" data-size="14"></i>
+          </a>
+        </div>
+        <div class="guide-onboarding-grid">
+          <div class="guide-onboarding-step">
+            <strong>1. Choose Mode on Keyboard</strong>
+            Press <strong>FN + 4</strong> for 2.4 GHz wireless or <strong>FN + 5</strong> for Type-C wired. (Hold FN to verify slot illumination).
+          </div>
+          <div class="guide-onboarding-step">
+            <strong>2. Plug in Hardware</strong>
+            Insert the 2.4G receiver into an available USB port, or plug the Type-C cable into the keyboard and your computer.
+          </div>
+          <div class="guide-onboarding-step">
+            <strong>3. Authorize Vendor Pipe</strong>
+            Click <strong>Connect Device</strong> and select <em>EvoFox Ronin TKL</em> (wired USB, Fn + 5).
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="guide-modal-footer">
+        <span class="guide-modal-footer-note">
+          <i data-icon="alert"></i> Bluetooth WebHID notice: Standard OS Bluetooth blocks raw vendor HID packets. Switch to 2.4G or Wired to customize.
+        </span>
+        <div class="modal-actions">
+          <button class="btn-action-secondary" id="btnCloseTroubleshootFooter">Close</button>
+          <button class="btn-action-primary" id="btnTroubleshootConnect">
+            <i data-icon="plug"></i> Connect Device via WebHID
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incompatible Device Safety Modal -->
+  <div class="modal-backdrop" id="incompatibleModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="incompatibleTitle">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="section-icon"><i data-icon="alert"></i></span>
+          <div>
+            <h3 id="incompatibleTitle">Incompatible Hardware Detected</h3>
+            <p class="modal-subtitle">Hardware Safety Protection Guard</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btnCloseIncompatibleModal" aria-label="Close" data-tip="Close"><i data-icon="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 0.85rem;">
+          This configurator is engineered exclusively for the <strong>Amkette EvoFox Ronin 75% Wireless Mechanical Keyboard</strong>.
+        </p>
+        <div class="callout is-danger">
+          <strong>Hardware Safety Guard:</strong> Writing proprietary Shinetek MCU instructions to an incompatible third-party keyboard or mouse could damage it or cause unexpected behavior. Only verified EvoFox Ronin hardware is accepted.
+        </div>
+        <div class="callout">
+          <div class="callout-title">Supported EvoFox Ronin Identifiers:</div>
+          <div>• <strong>Vendor ID:</strong> <code>0x320F</code> (RDR)</div>
+          <div>• <strong>Wired USB Mode:</strong> <code>0x5055</code> (FN + 5) — config lives here</div>
+          <div>• <strong>2.4GHz Wireless Dongle:</strong> no config channel on this variant</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action-primary" id="btnAcknowledgeIncompatible">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branded Fullscreen Loading Screen Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-card" role="status" aria-live="polite">
+      <div class="brand-loader is-lg"><svg class="brand-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="brand-ring-track" cx="60" cy="60" r="52"/><circle class="brand-ring-arc" cx="60" cy="60" r="52" pathLength="100"/></svg><span class="brand-fox" aria-hidden="true"></span></div>
+      <h3 class="loading-title" id="loadingTitle">Connecting to Device...</h3>
+      <p class="loading-desc" id="loadingDesc">Talking to your keyboard…</p>
+      <div class="loading-progress-wrap progress indeterminate" id="loadingProgressWrap" role="progressbar" aria-label="Working">
+        <div class="progress-track"><div class="progress-fill loading-progress-bar" id="loadingProgressBar"></div></div>
+      </div>
+      <p class="loading-reassure" id="loadingReassure" hidden></p>
+    </div>
+  </div>
+
+  <!-- File drop veil: import a profile backup by dropping a .json -->
+  <div class="drop-veil" id="dropVeil" hidden>
+    <div class="drop-card">
+      <i data-icon="upload" data-size="28"></i>
+      <strong>Drop a backup .json to import it</strong>
+      <span>It's added to Profiles &amp; Backup and loaded straight away.</span>
+    </div>
+  </div>
+
+  <!-- Floating Toast Notifications -->
+  <div class="toasts" id="toastContainer" role="region" aria-label="Notifications"></div>
+
+  <script src="./src/accent-picker.js"></script>
+  <script src="./src/layout-switcher.js"></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

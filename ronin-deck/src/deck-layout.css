@@ -1,0 +1,287 @@
+/* Deck layout (Ronin Deck): Deck two-tier dock + centered pinned board
+   + flat dark surfaces. Toggled by html[data-layout="deck"]; choice persists
+   in localStorage (ronin-layout). Sidebar layout remains available. */
+
+/* Hidden in sidebar layout */
+.deck-cat-rail, .deck-theme-fab, .demo-mode-pill{display:none}
+
+/* Segmented pill switcher (both layouts) */
+.layout-switcher{display:inline-flex; background:#101012; border:1px solid #232329; border-radius:999px; padding:3px; gap:2px}
+.layout-switch-btn{padding:7px 14px; border-radius:999px; font-size:12px; font-weight:650; color:#a3a3ad; transition:background .15s ease,color .15s ease}
+.layout-switch-btn:hover{color:#f5f5f7}
+.layout-switch-btn.active{background:var(--lime); color:var(--on-accent)}
+
+/* Deck stage: hidden in sidebar layout, centered at top in Deck (uses freed header space). */
+#deckStageWrap{display:none; position:relative}
+html[data-layout="deck"] #deckStageWrap{
+  display:block; padding:12px 34px 12px;
+  max-height:480px; opacity:1; transform:translateY(0) scale(1); overflow:hidden;
+  transition:max-height .32s cubic-bezier(.22,1,.36,1),
+             opacity .22s ease,
+             transform .32s cubic-bezier(.22,1,.36,1),
+             padding .32s cubic-bezier(.22,1,.36,1);
+}
+#keyboardStageDeck{max-width:900px; margin:0 auto}
+#tab-settings #btnReadConfig{display:inline-flex}
+
+/* Floating board White/Black toggle on pinned stage (Deck motif) */
+html[data-layout="deck"] .deck-theme-fab{
+  display:flex; align-items:center; justify-content:center;
+  position:absolute; right:28px; bottom:14px; z-index:10;
+  width:42px; height:42px; border-radius:50%;
+  background:#141418; border:1px solid #26262c; color:#f5f5f7;
+  cursor:pointer; transition:background .15s ease, border-color .15s ease;
+}
+html[data-layout="deck"] .deck-theme-fab:hover{background:#1c1c22; border-color:#3a3a41}
+
+/* Floating Demo Mode pill at bottom-center when disconnected */
+html[data-layout="deck"]:has(.sidebar-nav.device-disconnected) .demo-mode-pill{
+  display:inline-flex; align-items:center; gap:10px;
+  position:fixed; left:50%; bottom:6px; transform:translateX(-50%); z-index:45;
+  background:#111114; border:1px solid #2a2a30; border-radius:999px;
+  padding:4px 5px 4px 12px; font-size:11px; font-weight:700; letter-spacing:.06em; color:#d4d4dc;
+}
+.demo-pill-btn{
+  background:#1d1d22; border:1px solid #303038; border-radius:999px;
+  color:#f5f5f7; font-size:11.5px; font-weight:650; padding:4px 12px; cursor:pointer;
+}
+.demo-pill-btn:hover{background:#27272e}
+.toast-action, .toast button.btn-action-primary{color:var(--on-accent) !important}
+html[data-layout="deck"] .layout-switch-btn{background:transparent !important; border:none !important; color:#8f8f99}
+html[data-layout="deck"] .layout-switch-btn.active{background:var(--lime) !important; color:var(--on-accent) !important}
+html[data-layout="deck"]:has(.sidebar-nav.device-disconnected) .view-container{padding-bottom:52px}
+
+/* Deck workspace: full-width topbar & stage, two-card dock below */
+html[data-layout="deck"] .main-wrapper{margin-left:0 !important; min-height:100vh; display:flex; flex-direction:column}
+html[data-layout="deck"] .header-eyebrow,
+html[data-layout="deck"] #viewSubheading,
+html[data-layout="deck"] .header-title-area,
+html[data-layout="deck"] .accent-label,
+html[data-layout="deck"] .btn-guide-label,
+html[data-layout="deck"] .btn-guide,
+html[data-layout="deck"] .nav-lock,
+html[data-layout="deck"] .connect-stage-hero,
+html[data-layout="deck"] .connection-required-card{display:none !important}
+
+/* Notch-style corner headers coming out from left & right screen edges */
+html[data-layout="deck"] .top-header{
+  position:fixed; top:12px; left:0; right:0; z-index:50;
+  padding:0; min-height:0; background:transparent !important; border:none !important;
+  box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  pointer-events:none;
+}
+html[data-layout="deck"] .top-header::before,
+html[data-layout="deck"] .top-header::after{display:none !important}
+html[data-layout="deck"] .header-telemetry-bar{
+  flex:1; margin-left:0; display:flex; align-items:center; justify-content:space-between;
+}
+html[data-layout="deck"] .header-telemetry-bar .device-cluster{
+  margin-right:auto; pointer-events:auto;
+  background:#0b0b0d; border:1px solid #1e1e24; border-left:none; box-shadow:none !important;
+  border-radius:0 999px 999px 0; padding:5px 10px 5px 16px;
+}
+html[data-layout="deck"] .header-telemetry-bar .device-pill{border:none !important; background:transparent !important; box-shadow:none !important}
+html[data-layout="deck"] .btn-connect-primary{
+  pointer-events:auto; border-radius:999px 0 0 999px !important;
+  padding:9px 20px 9px 16px !important; border-right:none !important;
+}
+html[data-layout="deck"]:has(#tab-settings.active) .view-container{margin-top:58px}
+
+/* Left Dock Card (.sidebar): compact, vertically centered on the left with centered icons */
+html[data-layout="deck"] .sidebar{
+  position:fixed; left:24px; top:50%; transform:translateY(-50%); z-index:40; margin:0 !important;
+  width:242px !important; min-width:0 !important; flex:none !important;
+  height:auto; min-height:240px; max-height:calc(100vh - 108px); overflow:hidden;
+  background:#0b0b0d; border:1px solid #1a1a1e; border-radius:24px;
+  padding:16px 12px; display:flex; flex-direction:row; align-items:center; gap:10px;
+}
+html[data-layout="deck"] .sidebar .sidebar-brand,
+html[data-layout="deck"] .sidebar .device-card,
+html[data-layout="deck"] .sidebar .privacy-note,
+html[data-layout="deck"] .sidebar .nav-section,
+html[data-layout="deck"] .sidebar .sidebar-footer{display:none !important}
+
+/* Non-keyboard screen (Device & App Settings): keyboard smoothly slides up & collapses */
+html[data-layout="deck"]:has(#tab-settings.active) #deckStageWrap{
+  max-height:0; opacity:0; transform:translateY(-28px) scale(.97);
+  padding-top:0; padding-bottom:0; pointer-events:none;
+}
+
+/* Host Bridge live physical highlights on keyboard keys & roller knob */
+.ronin-scene.is-bridge-view .rk:not(.is-bridge-hi){opacity:.48; transition:opacity .2s ease}
+.rk.is-bridge-hi{
+  opacity:1 !important;
+  box-shadow:0 0 0 2.5px #38bdf8, 0 0 16px rgba(56,189,248,.7) !important;
+  z-index:3;
+}
+.rk-knob.is-bridge-hi{
+  box-shadow:0 0 0 2.5px #38bdf8, 0 0 20px rgba(56,189,248,.85) !important;
+  filter:brightness(1.18);
+}
+
+html[data-layout="deck"] .deck-cat-rail{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  padding-right:10px; border-right:1px solid #18181c; flex:none; align-self:stretch;
+}
+html[data-layout="deck"] .deck-cat-btn{
+  width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:#8f8f99; background:transparent; border:none; cursor:pointer;
+  transition:background .15s ease, color .15s ease;
+}
+html[data-layout="deck"] .deck-cat-btn:hover{background:#17171b; color:#f5f5f7}
+html[data-layout="deck"] .deck-cat-btn.active{background:var(--lime); color:var(--on-accent)}
+
+html[data-layout="deck"] .sidebar-nav{
+  display:flex; flex-direction:column; justify-content:center; gap:6px; flex:1; min-width:0;
+}
+html[data-layout="deck"] .sidebar-nav .nav-item{display:none}
+html[data-layout="deck"] .sidebar-nav[data-active-cat="keymap"] .nav-item[data-cat="keymap"],
+html[data-layout="deck"] .sidebar-nav[data-active-cat="lighting"] .nav-item[data-cat="lighting"],
+html[data-layout="deck"] .sidebar-nav[data-active-cat="bridge"] .nav-item[data-cat="bridge"],
+html[data-layout="deck"] .sidebar-nav[data-active-cat="settings"] .nav-item[data-cat="settings"]{
+  display:flex; align-items:center; justify-content:flex-start; gap:8px;
+  width:100%; height:auto; padding:9px 14px; border-radius:999px;
+  font-size:13px; font-weight:600; color:#8f8f99; transform:none !important;
+  transition:background .2s cubic-bezier(.22,1,.36,1), color .18s ease;
+  animation:navPillIn .22s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes navPillIn{
+  from{opacity:0; transform:translateX(-6px)}
+  to{opacity:1; transform:translateX(0)}
+}
+html[data-layout="deck"] .nav-item .nav-icon{display:none !important}
+html[data-layout="deck"] .nav-item .nav-label{display:inline !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+html[data-layout="deck"] .nav-item::before,
+html[data-layout="deck"] .nav-item::after{display:none !important}
+html[data-layout="deck"] .nav-item:hover{background:#151519; color:#f5f5f7}
+html[data-layout="deck"] .nav-item.active{background:var(--lime); color:var(--on-accent)}
+
+/* Right Dock Card (.view-container): smoothly expands upward when stage slides away */
+html[data-layout="deck"] .view-container{
+  background:#0b0b0d; border:1px solid #1a1a1e; border-radius:24px;
+  padding:22px 24px; margin:4px 24px 36px 286px; flex:1; min-height:0;
+  transition:margin-top .32s cubic-bezier(.22,1,.36,1);
+}
+html[data-layout="deck"]:has(.sidebar-nav.device-disconnected) .view-container{padding-bottom:24px}
+
+/* Fixed bottom-edge credits: leftmost & rightmost corners, never inside scroll */
+html[data-layout="deck"] .app-footer{
+  position:fixed; left:24px; right:24px; bottom:9px; z-index:35;
+  width:auto !important; max-width:none !important;
+  margin:0 !important; padding:0 !important; border:none !important; background:transparent !important;
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+  font-size:11px; color:#5a5a66; pointer-events:none;
+}
+html[data-layout="deck"] .app-footer-credit{text-align:left}
+html[data-layout="deck"] .app-footer-meta{text-align:right}
+html[data-layout="deck"] .guide-page-header{border-color:#1e1e24 !important; box-shadow:none !important}
+html[data-layout="deck"] .surface-card, html[data-layout="deck"] .card{
+  background:#101012; border:1px solid #1a1a1e; border-radius:18px;
+}
+
+/* Consistent tab entrance flow */
+html[data-layout="deck"] .tab-pane.is-entering{
+  animation:deckPaneIn .24s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes deckPaneIn{
+  from{opacity:0; transform:translateY(6px)}
+  to{opacity:1; transform:translateY(0)}
+}
+
+/* One unified top keyboard in Deck mode: hide duplicate in-dock stages */
+html[data-layout="deck"] #tab-dashboard .visualizer-card,
+html[data-layout="deck"] #tab-backlight .keyboard-stage,
+html[data-layout="deck"] #keyboardStageRemap,
+html[data-layout="deck"] #keyboardStageCustomRgb,
+html[data-layout="deck"] #tab-keymap .panel-grid-2col > .surface-card:last-child,
+html[data-layout="deck"] #tab-customrgb .panel-grid-2col > .surface-card:last-child{display:none !important}
+html[data-layout="deck"] #tab-keymap .panel-grid-2col,
+html[data-layout="deck"] #tab-customrgb .panel-grid-2col{grid-template-columns:1fr !important}
+
+/* Deck seamless thumb-less pill sliders */
+html[data-layout="deck"] .level-max,
+html[data-layout="deck"] .level-ticks{display:none !important}
+html[data-layout="deck"] .level-value{background:#17171a; border:1px solid #232329; border-radius:999px; padding:3px 10px; font-size:12px}
+html[data-layout="deck"] input[type=range],
+html[data-layout="deck"] input[type=range].level-range{
+  -webkit-appearance:none; appearance:none; width:100%; height:16px; border-radius:999px;
+  background:linear-gradient(90deg, var(--lime) var(--pct, 50%), #1e1e24 var(--pct, 50%)) !important;
+  border:none !important; cursor:pointer; padding:0; overflow:hidden;
+}
+html[data-layout="deck"] input[type=range]::-webkit-slider-thumb,
+html[data-layout="deck"] input[type=range].level-range::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:16px; height:16px; opacity:0; cursor:pointer;
+}
+html[data-layout="deck"] input[type=range]::-moz-range-thumb,
+html[data-layout="deck"] input[type=range].level-range::-moz-range-thumb{
+  width:16px; height:16px; opacity:0; border:none; cursor:pointer;
+}
+
+/* Backlight mode tiles */
+html[data-layout="deck"] #tab-backlight .mode-tile{background:#111113; border:1px solid #1e1e22; border-radius:14px; box-shadow:none}
+html[data-layout="deck"] #tab-backlight .mode-tile.active{border-color:#3a3a41; background:#17171a; box-shadow:none}
+
+/* Ronin Bridge header + expandable status pill + clean 3-col grid */
+.bridge-header{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px}
+.bridge-title-wrap h2{margin:0; font-size:20px; font-weight:700; letter-spacing:-.02em}
+.bridge-title-wrap p{margin:3px 0 0; font-size:13px; color:var(--muted)}
+.bridge-pill-details{position:relative}
+.bridge-status-pill{
+  display:inline-flex; align-items:center; gap:8px; list-style:none; cursor:pointer;
+  background:#121216; border:1px solid #23232a; border-radius:999px;
+  padding:7px 14px; font-size:12.5px; font-weight:600; color:#d4d4dc;
+  transition:border-color .15s ease, background .15s ease;
+}
+.bridge-status-pill::-webkit-details-marker{display:none}
+.bridge-status-pill:hover{border-color:#34343e; background:#17171c}
+.bridge-pill-drawer{
+  margin-top:10px; background:#101013; border:1px solid #222229; border-radius:16px;
+  padding:14px 16px; display:flex; flex-direction:column; gap:10px;
+}
+.bridge-pill-drawer pre{margin:0; padding:10px 12px; border-radius:10px; background:#09090b; border:1px solid #1b1b20; font-size:12px; overflow-x:auto}
+.special-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px}
+@media (max-width:1100px){.special-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}}
+.special-grid .surface-card{margin:0; padding:16px 18px}
+.bridge-dot{width:8px; height:8px; border-radius:50%; background:#4b4b52; flex:none}
+.bridge-dot.live{background:#34d399}
+.switch-row{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:2px 0 8px}
+.switch-row span{font-size:13px; font-weight:600}
+
+/* Key Tester, Macros, Hardware Profiles & Raw Bytes */
+.tester-metrics{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:8px 0 12px}
+.tester-stat{background:#141418; border:1px solid #1e1e24; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:4px}
+.tester-stat-label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
+.tester-stat strong{font-size:16px; font-weight:650}
+.tester-history{display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; min-height:84px}
+.tester-chip{background:#17171c; border:1px solid #26262e; border-radius:8px; padding:4px 9px; font-size:12px; font-weight:600}
+
+.macro-slot-bar{display:flex; flex-wrap:wrap; gap:6px}
+.macro-slot-btn{padding:7px 14px; border-radius:999px; background:#141418; border:1px solid #232329; color:#a3a3ad; font-size:12.5px; font-weight:650; cursor:pointer}
+.macro-slot-btn.active{background:var(--lime); color:var(--on-accent); border-color:transparent}
+.macro-timeline{display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; min-height:110px}
+.macro-step{background:#141418; border:1px solid #24242b; border-radius:8px; padding:5px 9px; font-size:12px; font-family:var(--font-mono, monospace)}
+.macro-step.is-down{border-color:#3a3a46; color:#f5f5f7}
+.macro-step.is-up{color:#8f8f99}
+
+.hw-profile-row{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.raw-bytes-details{margin-top:8px; border:1px solid #1e1e24; border-radius:12px; padding:10px 12px; background:#0d0d10}
+.raw-bytes-details summary{cursor:pointer; font-size:12.5px; font-weight:600; color:var(--muted)}
+.raw-bytes-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px}
+
+.snake-grab-box{
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  padding:14px 12px; border-radius:12px; cursor:pointer; user-select:none;
+  background:#141418; border:1px dashed #2e2e36; color:#a3a3ad; font-size:12.5px; font-weight:600;
+  transition:border-color .15s ease, background .15s ease, color .15s ease;
+}
+.snake-grab-box:hover{border-color:#444450; color:#f5f5f7}
+.snake-grab-box:focus{
+  outline:none; border-style:solid; border-color:#34d399; background:#0f1714; color:#34d399;
+}
+
+/* Dark rendering + lining numerals */
+:root{color-scheme:dark}
+body{font-optical-sizing:auto}
+.control-value, .level-value, .text-mono{font-variant-numeric:tabular-nums}
+#tab-settings .accent-label{display:inline}

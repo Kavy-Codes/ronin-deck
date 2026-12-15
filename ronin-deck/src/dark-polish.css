@@ -1,0 +1,233 @@
+/* =========================================================================
+   DARK POLISH — Deck-style flatten pass (Ronin Deck, loaded LAST).
+   Kills everything that fights the Deck language: hard offset shadows,
+   hover lifts, coloured/white borders, gradient washes, glow.
+   Flat black surfaces, near-invisible hairlines, white pills, type-led.
+   ========================================================================= */
+
+/* --- token-level flatten: lines/shadows/panels go whisper-quiet --- */
+:root{
+  --bg:#050506;
+  --panel:#0c0c0e;
+  --panel-2:#121214;
+  --line:#1b1b1f;
+  --line-soft:#17171a;
+  --line-strong:#33333a;
+  --edge:#26262c;
+  --success-soft:#101210;
+  --success-border:#2c2c2c;
+  --shadow-brut:none;
+  --shadow-brut-hover:none;
+  --shadow-brut-pressed:none;
+  --shadow-glow:none;
+  --shadow-card:none;
+  --shadow-xs:none;
+  --shadow-sm:none;
+  --shadow-md:none;
+  --shadow-knob:none;
+}
+
+/* --- watermark: cropped giant wordmark, bottom-right (Deck motif) --- */
+body::after{
+  content:"RONIN";
+  position:fixed; right:-1.5vw; bottom:-7vw; z-index:0; pointer-events:none; user-select:none;
+  font-size:23vw; font-weight:900; letter-spacing:-.04em; line-height:.8; color:#0d0d10;
+}
+.app-shell{position:relative; z-index:1; background:transparent}
+.sidebar{background:transparent; border-right-color:#141416}
+.topbar, header{position:relative; z-index:2}
+
+/* --- kill hover lifts + hard shadows on every interactive surface --- */
+.btn, .btn-primary, .btn-secondary, .btn-action-primary, .btn-action-secondary,
+.btn-connect-primary, .btn-connect-hero, .btn.signature, .btn.ghost,
+.card, .surface-card, .device-card, .nav-item, .quick-nav-card,
+.feature-showcase-card, .instruction-card, .slot-pill, .remap-key-btn,
+.chip, .tab, .device-pill, .btn-guide, button, select, input, textarea,
+.preset-swatch, .color-dot, .guide-item,
+.sidebar-brand .brand-mark{
+  box-shadow:none !important;
+}
+.btn:hover, .btn-primary:hover, .btn-action-primary:hover, .btn-action-secondary:hover,
+.btn-connect-primary:hover, .btn-connect-hero:hover, .btn-secondary:hover,
+.card:hover, .surface-card:hover, .device-card:hover, .nav-item:hover,
+.quick-nav-card:hover, .feature-showcase-card:hover, .instruction-card:hover,
+.slot-pill:hover, .remap-key-btn:hover, .sidebar-brand:hover .brand-mark{
+  transform:none !important;
+  box-shadow:none !important;
+}
+.btn:active, .btn-primary:active, .btn-action-primary:active, .btn-action-secondary:active,
+.btn-connect-primary:active, .btn-connect-hero:active, .device-card:active,
+.nav-item:active, .quick-nav-card:active{
+  transform:none !important;
+  box-shadow:none !important;
+}
+/* selected/active states: no white/accent outlines, just the fill */
+.card.selected, .slot-pill.active{border:1px solid #2c2c31 !important; box-shadow:none !important}
+.btn.signature{border:none !important}
+.btn.on, .chip.on{border-color:#2e2e34 !important}
+.card-brut{border:1px solid var(--line) !important; box-shadow:none !important}
+
+/* --- flat surfaces: cards sit ON the page, they don't float --- */
+.surface-card, .card{
+  background:#0c0c0e;
+  border:1px solid #1b1b1f;
+  border-radius:20px;
+}
+.panel-grid-2col .surface-card, .inner-card{background:#101012}
+.device-card{background:#0c0c0e; border:1px solid #1b1b1f}
+.device-card:hover{border-color:#26262c}
+.nav-item.active{box-shadow:none !important}
+.privacy-note, .sidebar-footer{background:transparent; border:none}
+.guidance-card, .instruction-card, .callout{background:#0c0c0e; border:1px solid #1b1b1f}
+
+/* --- hero stage: no panel, no wash — keyboard floats on flat black --- */
+.mesh::before, .mesh::after{display:none !important}
+.connect-stage-hero, .connect-stage-hero.mesh, .ronin-stage, .dashboard-welcome{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+}
+.dark-surface{background:transparent; border:none; box-shadow:none}
+
+/* --- inputs: flat, hairline only, focus = slightly lighter border --- */
+input, select, textarea{
+  background:#101012 !important;
+  border:1px solid #232329 !important;
+  box-shadow:none !important;
+}
+input:focus, select:focus, textarea:focus{
+  border-color:#3d3d45 !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+:focus-visible{outline:1px solid #4a4a52; outline-offset:2px}
+input[type=range]{background:#26262c !important; border:none !important; box-shadow:none !important}
+input[type=range]::-webkit-slider-thumb{box-shadow:none !important; border:none !important; background:#f5f5f7 !important}
+input[type=range]::-moz-range-thumb{box-shadow:none !important; border:none !important; background:#f5f5f7 !important}
+
+/* --- status dot: flat, no breathing glow --- */
+.device-pill.connected .device-dot{animation:none !important; box-shadow:none !important}
+
+/* --- meter (battery track): flat hairline --- */
+.meter-track{background:#1b1b1f !important; box-shadow:none !important}
+.device-card[data-state="on"] .meter-track{box-shadow:none !important; border:1px solid #26262c}
+
+/* --- selection + scrollbar follow the flat system --- */
+::selection{background:var(--lime); color:var(--on-accent)}
+*::-webkit-scrollbar{width:10px; height:10px}
+*::-webkit-scrollbar-thumb{background:#26262c; border-radius:99px; border:2px solid var(--bg)}
+*::-webkit-scrollbar-thumb:hover{background:#33333a}
+*::-webkit-scrollbar-track{background:transparent}
+html{scrollbar-color:#26262c var(--bg)}
+
+/* --- ink flip fallout: --ink is now white text; fix ink-as-fill/border cases --- */
+.mode-verified-badge, .instruction-step-num, .guide-page-badge{
+  background:#17171a !important; color:#f5f5f7 !important; border:1px solid #2c2c31 !important;
+}
+.dark-surface .seg button.on, .badge-brut, .effect-filter.is-on,
+.bsel.is-open .bsel-chevron, .faq-card h4::before{color:var(--on-accent) !important}
+.faq-card h4::before{box-shadow:none !important}
+.badge-brut{border-color:#2c2c31 !important}
+.switch:checked{border-color:transparent !important}
+.guide-action-pill{background:#17171a !important; color:var(--text) !important; border-color:#2c2c31 !important}
+.fn-cap{background:#17171c !important; color:#f5f5f7 !important; border:1px solid #2c2c34 !important; box-shadow:none !important}
+.fn-cap.fn-cap-secondary{background:#121216 !important; color:var(--text) !important; border-color:#26262c !important; box-shadow:none !important}
+.guide-group-header svg, .guide-section-header svg{
+  background:#17171a !important; color:#f5f5f7 !important; border:1px solid #26262c !important; box-shadow:none !important;
+}
+.guide-cat-btn.active, .guide-cat-btn.is-on, .guide-cat-btn[aria-pressed="true"]{
+  background:var(--lime) !important; color:var(--on-accent) !important; border-color:transparent !important; box-shadow:none !important;
+}
+.guide-cat-btn.active svg, .guide-cat-btn.is-on svg{color:var(--on-accent) !important}
+.step-chip-num{background:#1c1c22 !important; color:#f5f5f7 !important}
+.bsel-check{background:#1c1c22 !important; color:var(--lime) !important}
+.drop-card{background:#101013 !important; color:#f5f5f7 !important}
+.selected-mode-icon, .mode-tile-icon, .rgb-now-icon, .quick-nav-header h4 svg, .troubleshoot-toggle-label > span{
+  background:#17171c !important; color:#f5f5f7 !important; border:1px solid #2c2c34 !important; box-shadow:none !important;
+}
+.badge-brut, .level-value{border-color:#2c2c31 !important}
+.bspin{border-top-color:#0a0a0c !important; border-right-color:#0a0a0c !important}
+#tab-backlight .mode-tile.active{border-color:#3a3a41 !important; box-shadow:none !important}
+#tab-backlight .mode-tile.active .mode-tile-icon{background:#1c1c1f; color:#f5f5f7}
+.device-card:hover{border-color:#26262c !important}
+.nav-item.active{border-color:transparent !important}
+.bsel-trigger:hover, .bsel-option[aria-selected="true"].is-active, .guide-cat-btn:hover{border-color:#33333a !important}
+.preset-chip{box-shadow:none !important}
+.preset-chip:hover{box-shadow:none !important; transform:none !important}
+
+/* --- keyboard at the top: tight hero so the board is the first thing seen --- */
+.connect-stage-hero{padding-top:4px !important}
+.dashboard-welcome{gap:10px}
+#dashConnectedView{gap:20px}
+
+/* --- ink-flip fixes: icon tiles were white-on-white; make them flat gray --- */
+:is(.instruction-icon, .qref-icon, .guidance-banner .guidance-icon, .section-icon, .mode-icon){
+  background:#17171a !important; color:#a3a3ad !important; box-shadow:none !important;
+}
+.device-card-icon{background:#17171a !important; color:#a3a3ad !important; box-shadow:none !important}
+.device-card[data-state="on"] .device-card-icon{background:#17171a !important; color:#f5f5f7 !important}
+.connect-guidance-pill .guidance-icon, .guidance-icon{
+  background:#17171a !important; color:#a3a3ad !important; box-shadow:none !important;
+}
+.req-icon{background:#17171a !important; color:#a3a3ad !important; box-shadow:none !important}
+.nav-item.active{color:var(--on-accent) !important}
+.brand-sub{background:#17171a !important; color:#a3a3ad !important; border:1px solid #232329 !important}
+.slot-pill.active, .slot-pill.active>span{color:var(--on-accent) !important}
+.toast-icon{
+  background:#17171c !important; color:#f5f5f7 !important;
+  border:1px solid #2c2c34 !important; box-shadow:none !important;
+}
+.toast.success .toast-icon{color:#34d399 !important}
+.toast.error .toast-icon{color:#f87171 !important}
+.toast.warning .toast-icon{color:#fbbf24 !important}
+.toast.success .toast-icon::after{border-color:#34d399 !important}
+.toast.error .toast-kind, .toast.warning .toast-kind{background:#17171c !important; color:#f5f5f7 !important; border-color:#2c2c34 !important}
+.btn-action-secondary, .btn-secondary, .device-pill{border-color:#26262c !important}
+.device-pill{border-bottom-color:#26262c !important}
+.telemetry-item{border-color:#1e1e22 !important; background:#0c0c0e !important}
+.guidance-card, .instruction-card{border-color:#1e1e22 !important}
+
+/* --- final tile/border cleanup from visual audit --- */
+:is(.connect-guidance-pill .guidance-icon, .connect-mode-hint .hint-icon, .rf-offline-icon, .env-banner-icon){
+  background:#17171a !important; color:#a3a3ad !important; box-shadow:none !important;
+}
+.privacy-icon{background:#17171a !important; color:#a3a3ad !important}
+.card-header-row h3::before, .card-title-group h3::before{display:none !important}
+.device-pill{border:1px solid #26262c !important; box-shadow:none !important}
+.connect-mode-hint, .connection-required-card{border:1px solid #232329 !important; background:#0c0c0e !important}
+.privacy-note{border:1px solid #1e1e22 !important}
+
+/* --- type: Geist, tight large headings cleanly --- */
+body{letter-spacing:-.008em}
+h1,h2,.header-title-area h2{letter-spacing:-.025em; font-weight:650}
+.card-header-row h3{letter-spacing:-.018em; font-weight:650}
+
+/* active nav pill is accent-filled: its icon glyph must use on-accent ink */
+.nav-item.active .nav-icon{color:var(--on-accent) !important}
+
+/* --- Live Sync pill + switches: flat, no borders/shadows (Deck) --- */
+.live-sync-toggle{background:#101012 !important; border:1px solid #232329 !important; border-radius:999px !important; box-shadow:none !important}
+.live-sync-toggle:has(input:checked){background:#101012 !important; border-color:#2c2c31 !important}
+.live-sync-toggle:hover{border-color:#2c2c31 !important}
+.switch{background:#26262c !important; border:1px solid #2c2c31 !important; box-shadow:none !important}
+.switch::after{background:#f5f5f7 !important; box-shadow:none !important}
+.switch:checked{background:var(--lime) !important; border-color:transparent !important}
+.switch:checked::after{background:var(--on-accent) !important}
+.mode-tile{box-shadow:none !important}
+.switch:checked::after{transform:translateX(18px) !important}
+/* thumb travel via left (transform on this pseudo gets eaten in-cascade) */
+.switch::after{left:2px !important; transition:left .15s ease, background .15s ease !important}
+.switch:checked::after{left:20px !important; transform:none !important}
+
+/* toasts: flat dark in dark theme (were frosted-white) */
+.toast{
+  background:#141416 !important; border:1px solid #2c2c31 !important; color:#f5f5f7 !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important;
+}
+.toast.error{border-color:#6e2f28 !important; color:#ffb3ab !important}
+.toast.ok, .toast.success{border-color:#2c2c31 !important; color:#f5f5f7 !important}
+.toast-body strong{color:#f5f5f7 !important}
+.toast.error{--glyph:#ff8f84 !important}
+.toast.warning{--glyph:#f3cd8a !important}
+.toast.info{--glyph:#a3a3ad !important}
+.toast.success, .toast.busy{--glyph:var(--lime) !important}

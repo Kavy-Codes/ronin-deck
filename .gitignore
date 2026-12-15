@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+refs/
+archive/
+screenshots/
+native/backups/

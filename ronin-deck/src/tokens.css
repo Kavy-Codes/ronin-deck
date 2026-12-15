@@ -1,0 +1,194 @@
+/* =========================================================================
+    Design tokens — DARK theme, neutral grays, white text.
+    --lime is the legacy name for the ACCENT colour (default soft blue
+    #6d9bff; user-changeable via the header accent picker, persisted in
+    localStorage, applied over this token at runtime by accent-picker.js).
+    Layout/components unchanged from upstream; only token values differ.
+    Lime is a FILL. Lime-family text/icons use --accent-ink.
+    Text on a lime fill is always --on-accent (ink).
+    Source: Electric Lime Visual Style Reference, Appendix A (verbatim),
+    followed by the EvoFox app additions at the bottom.
+    ========================================================================= */
+:root {
+  /* brand constants (same in both themes) */
+  --lime: #f5f5f7;               /* accent (legacy var name) — WHITE by default, picker-overridable */
+  --ink: #f5f5f7;               /* flipped for dark: ink-as-text is now white; ink-as-fill cases overridden in dark-polish.css */
+  --on-accent: #05070d;              /* text/icons ON an accent fill (picker flips by luminance) */
+
+  /* pastel support palette (charts, tags, categories, illustration, mesh blobs) */
+  --pastel-lavender: #23232b;
+  --pastel-sky: #1d2126;
+  --pastel-butter: #26231c;
+  --pastel-blush: #272021;
+  --pastel-slate: #23262b;
+
+  /* surfaces, text, states */
+  --bg: #050506;
+  --panel: #101012;
+  --panel-2: #17171a;
+  --hover: var(--lime-tint-1);
+  --line: #232329;
+  --line-soft: #1c1c20;
+  --line-strong: #5f5f68;
+  --text: #f5f5f7;
+  --muted: #a3a3ad;
+  --accent: var(--lime);
+  --accent-ink: var(--lime);            /* lime-family text/icons read on dark surfaces */
+  --accent-soft: color-mix(in srgb, var(--lime) 16%, var(--bg));   /* selected / "on" background */
+  --link: var(--lime);
+  --focus: var(--lime);
+  --edge: #45454d;                   /* neutral brutal outline (no accent borders) */
+  --well-dark: #0e0f12;              /* optional dark well for media/colour previews */
+  --success: var(--lime);            /* success = accent FILL; text uses --success-ink */
+  --warning: #e8a33d;
+  --danger: #f26d63;
+  --danger-hover: #ff8577;
+  --info: #a3a3ad;                   /* info = warm grey (neutral) */
+  --overlay: rgba(0, 0, 0, 0.72);
+  --tooltip-bg: #f5f5f7;
+  --tooltip-text: #0a0a0c;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 22px 54px -18px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 8px 22px -12px rgba(0, 0, 0, 0.35);
+  --shadow-brut: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-brut-hover: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+  --shadow-brut-pressed: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  /* type */
+  /* Geist everywhere (one family, one voice); Geist Mono for numbers, codes, hex */
+  --font-ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-ctl: 13.5px; --fs-ctl-lg: 14px;
+  --fs-body: 14px; --fs-lg: 16px; --fs-h3: 17px; --fs-h2: 23px; --fs-h1: 30px; --fs-hero: 40px;
+  --lh-tight: 1.2; --lh-body: 1.55;
+  --tracking-tight: -0.015em; --tracking-caps: 0.06em;
+
+  /* space, radius */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --r-xs: 6px; --r-sm: 8px; --r-btn: 10px; --r-md: 12px; --r-card: 14px; --r-lg: 18px; --r-xl: 24px; --r-pill: 999px;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-instant: 80ms; --t-fast: 120ms; --t-med: 200ms; --t-slow: 320ms; --t-page: 450ms;
+
+  /* layers */
+  --z-sticky: 5; --z-popover: 60; --z-page: 70; --z-veil: 75; --z-modal: 85; --z-toast: 90; --z-splash: 100;
+
+  color-scheme: dark;
+}
+
+/* =========================================================================
+   EvoFox app additions (values the guide hard-codes inside its components,
+   moved here so no colour lives outside this file).
+   ========================================================================= */
+:root {
+  /* on-colour helpers */
+  --on-danger: #2b0a06;                       /* dark ink on the brighter dark-theme danger fill */
+  --inverse-bg: var(--text);                  /* ink pill: segmented "on", Fn keycap, step numbers */
+  --inverse-text: var(--bg);
+
+  /* dark well (keyboard preview stage) — from the guide's dark toolbar */
+  --well-surface: #121214;                    /* neutral dark well */
+  --well-hover: #1e1e21;
+  --well-line: #2a2a2e;
+  --well-text: #f4f5ef;
+  --well-muted: #a3a69c;                      /* keycap legends: 7.2:1 on --well-surface */
+  --well-shadow: rgba(0, 0, 0, 0.55);
+
+  /* small shadows the guide inlines */
+  --shadow-knob: 0 1px 2px rgba(8, 8, 8, 0.3);
+  --shadow-tooltip: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+  /* veils */
+  --overlay-blur: 4px;
+  --veil-drop: color-mix(in srgb, var(--lime) 6%, transparent);   /* file-drop veil: lime 6% + 2px blur */
+
+  /* icons */
+  --icon-size: 18px;
+
+  /* Status sets. Success uses the brand (lime fill + ink text); info is neutral
+     (slate on warm white); warning and danger keep distinct hues. Each set:
+     fill (dots, bars, icons), soft background, border, readable ink (AA). */
+  --success-soft: #171a17;             --success-border: #3d4a40;               --success-ink: var(--text);
+  --warning-soft: #2a2110;             --warning-border: #70551f;               --warning-ink: #f3cd8a;
+  --danger-soft:  #2d1512;             --danger-border:  #7c332b;               --danger-ink:  #ffa79e;
+  --info-soft:    var(--panel-2);      --info-border:    var(--line);           --info-ink:    var(--text);
+  --neutral-soft: var(--panel-2);      --neutral-border: var(--line);           --neutral-ink: var(--muted);
+
+  /* elevation */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 4px -1px rgba(0, 0, 0, 0.45), 0 12px 26px -8px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 4px 8px -2px rgba(0, 0, 0, 0.45), 0 26px 52px -16px rgba(0, 0, 0, 0.65);
+  --shadow-toast: 0 18px 36px -18px rgba(8, 8, 8, 0.45);
+  --shadow-toast-hover: 0 22px 40px -18px rgba(8, 8, 8, 0.5);
+
+  /* Lime tints: the only lime variations, all mixed from --lime (#D6FF36)
+     into Warm White. tint-1 subtle surface, tint-2 selected/soft fill,
+     tint-3 lines and hover edges. Text on any of them is --ink. */
+  --lime-tint-1: color-mix(in srgb, var(--lime) 12%, var(--bg));
+  --lime-tint-2: color-mix(in srgb, var(--lime) 24%, var(--bg));
+  --lime-tint-3: color-mix(in srgb, var(--lime) 60%, var(--bg));
+
+  /* shell */
+  --sidebar-w: 264px;
+  --field-h: 44px;            /* every dropdown, text field and inline action */
+  --header-h: 64px;
+}
+
+/* =========================================================================
+   Hardware colour data — USER CONTENT, not theme.
+   The keyboard's real RGB output (diffusers, cable pulse). Stays as-is.
+   ========================================================================= */
+:root {
+  --rgb-diffuser: linear-gradient(180deg, #38BDF8 0%, #8B5CF6 50%, #EC4899 100%);
+  --rgb-diffuser-left-glow:  rgba(56, 189, 248, .6);
+  --rgb-diffuser-right-glow: rgba(236, 72, 153, .6);
+  --rgb-cable-pulse: linear-gradient(180deg, transparent 0%, #38BDF8 50%, #FFFFFF 100%);
+  --rgb-cable-pulse-glow: #38BDF8;
+}
+
+/* Selection ring for items on colourful content (guide ch. 03 double ring).
+   Resolved at :root so it stays white + ink even inside the dark well. */
+:root {
+  --ring-gap: var(--panel);
+  --ring-edge: var(--lime);
+}
+
+/* =========================================================================
+   Ronin hero illustration (welcome screen). Matches the real keyboard:
+   black case, black + grey keycaps, black EVOFOX plate, silver knob.
+   Keycap glow colours are hardware RGB data (set per key in app.js).
+   ========================================================================= */
+:root {
+  --case-top: #17181b;
+  --case-bottom: #0a0b0c;
+  --case-edge: #26282e;
+  --case-highlight: rgba(255, 255, 255, 0.07);
+  --plate: #0d0e10;
+  --cap-face: #1b1c1f;               /* white caps: Esc, F-row, mods, arrows */
+  --cap-skirt: #0c0c0e;
+  --cap-grey-face: #2a2c31;          /* light-grey caps: number row + letters */
+  --cap-grey-skirt: #17181b;
+  --cap-legend: #7d828c;             /* legend with backlight off (printed dark on white caps) */
+  --cap-legend-lit: #f0f1f4;
+  --logo-plate: #101114;
+  --logo-ink: #9aa0a8;
+  --knob-face: #1e2024;
+  --knob-ridge: #34373d;
+  --knob-metal-hi: #d7dae0;
+  --knob-metal: #a9adb3;
+  --knob-metal-lo: #5f636a;
+  --led-on: #4aa8ff;
+  --port-hole: #050506;
+  --plug-boot: #1c1e23;
+  --plug-metal: #b9bec7;
+  --plug-metal-dark: #7e8693;
+  --wire: #23262c;
+  --floor-shadow: rgba(0, 0, 0, 0.45);
+}

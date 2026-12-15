@@ -1,0 +1,138 @@
+/* Board colour themes (Ronin Deck).
+   Black = tokens.css defaults (Deck-style). White = overrides below, tuned
+   to the real white Ronin: white case, white mods/F-row, light-grey alphas,
+   silver roller knob, grey EVOFOX plate. Toggled by html[data-kbtheme];
+   choice persists in localStorage (ronin-kbtheme). */
+
+html[data-kbtheme="white"]{
+  --case-top:#f6f6f3;
+  --case-bottom:#dededa;
+  --case-edge:#a3a39d;
+  --case-highlight:rgba(255,255,255,.55);
+  --plate:#d9d9d5;
+  --cap-face:#f7f7f5;
+  --cap-skirt:#cececa;
+  --cap-grey-face:#dcdcd8;
+  --cap-grey-skirt:#bebeb9;
+  --cap-legend:#4c4c47;
+  --cap-legend-lit:#2e2e28;
+  --logo-plate:linear-gradient(180deg,#a6a6a2,#83837f);
+  --logo-ink:#ececea;
+  --knob-face:#dfe0e1;
+  --knob-ridge:#b4b7b9;
+  --knob-metal-hi:#ffffff;
+  --knob-metal:#c9ccce;
+  --knob-metal-lo:#979b9e;
+  --port-hole:#77797c;
+  --plug-boot:#e9e9e6;
+  --plug-metal:#d7d9da;
+  --wire:#c6c6c1;
+  --floor-shadow:rgba(0,0,0,.28);
+}
+
+/* Sideways-mounted cylindrical roller wheel on the RIGHT edge, aligned with Del. */
+.rk-knob{
+  left:calc((15.42 + var(--pad-x)) * var(--u)) !important;
+  top:calc((0.06 + var(--pad-top)) * var(--u)) !important;
+  width:calc(var(--u)*1.62) !important;
+  height:calc(var(--u)*0.72) !important;
+  aspect-ratio:auto !important;
+  border-radius:2px !important;
+  padding:0;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.38) 0%, transparent 10%, transparent 90%, rgba(0,0,0,.38) 100%),
+    linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 28%, transparent 50%, rgba(0,0,0,.48) 100%),
+    repeating-linear-gradient(0deg, var(--knob-metal-hi) 0 2px, var(--knob-metal) 2px 4px, var(--knob-metal-lo) 4px 5px) !important;
+  background-position:0 0, 0 0, 0 var(--knob-offset, 0px);
+  border:1px solid rgba(0,0,0,.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -2px 3px rgba(0,0,0,.42),
+    2px 2px 5px rgba(0,0,0,.38) !important;
+  cursor:ns-resize;
+  z-index:4;
+  transition:transform .12s ease, filter .12s ease;
+}
+.rk-knob::before{display:none !important}
+.rk-knob::after{
+  content:""; position:absolute; left:8%; right:8%; top:14%; height:20%;
+  border-radius:1px !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.45), transparent) !important;
+  pointer-events:none;
+}
+.rk-knob:hover{filter:brightness(1.08)}
+.rk-knob.is-pressed{transform:translateY(2px) scaleY(.94)}
+.rk-knob.is-rolling{filter:brightness(1.16)}
+
+/* Squarish EVOFOX badge plate under the roller wheel (photo-accurate). */
+.rk-logo{
+  left:calc((15.42 + var(--pad-x)) * var(--u)) !important;
+  top:calc((1.42 + var(--pad-top)) * var(--u)) !important;
+  width:calc(var(--u)*1.16) !important;
+  height:calc(var(--u)*1.16) !important;
+}
+/* Plate caption under the fox (photo: "RONIN WIRELESS"). */
+.rk-logo-sub{font-size:calc(var(--u)*.105); letter-spacing:.22em; opacity:.72; font-weight:700}
+
+/* Orange-printed sub-legends on Del / PgUp / PgDn / Enter (photo-accurate). */
+.rk-sub-accent .rk-sub{color:#e0521f !important}
+
+/* RGB underglow bleed along the case's bottom edge. */
+.ronin-case::after{
+  content:""; position:absolute; left:3%; right:3%; bottom:calc(var(--u)*-0.22); height:calc(var(--u)*0.34);
+  border-radius:50%; pointer-events:none;
+  background:linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#32d74b,#0a84ff,#bf5af2);
+  filter:blur(7px); opacity:.5;
+}
+html[data-kbtheme="black"] .ronin-case::after{opacity:.7}
+
+/* Case edge definition in both themes (original squarish-rounded corners & balanced bottom bezel). */
+.ronin-case{
+  height:calc(var(--u)*7.45) !important;
+  box-shadow:
+    inset 0 1px 0 var(--case-highlight),
+    inset 0 -2px 0 rgba(0,0,0,.16),
+    0 calc(var(--u)*0.5) calc(var(--u)*1.2) calc(var(--u)*-0.4) var(--floor-shadow);
+}
+
+/* --- Single unified bezel (no double border around keybed) --- */
+.ronin-plate{background:transparent !important; box-shadow:none !important}
+/* Live 60fps rAF visualizer drives --lit directly; disable 520ms CSS transition lag */
+.ronin-scene.is-live .rk{transition:none !important}
+.rk{
+  border-radius:calc(var(--u)*0.08) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.14), transparent 36%, rgba(0,0,0,.14) 100%),
+             color-mix(in srgb, var(--glow) calc(var(--lit) * 62%), var(--cap-face));
+  color:color-mix(in srgb, var(--cap-legend-lit) calc(var(--lit) * 85%), var(--cap-legend));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.35);
+}
+.rk.is-grey{
+  background:linear-gradient(180deg, rgba(255,255,255,.12), transparent 36%, rgba(0,0,0,.16) 100%),
+             color-mix(in srgb, var(--glow) calc(var(--lit) * 62%), var(--cap-grey-face));
+}
+.ronin-scene.is-customrgb .rk{
+  background:linear-gradient(180deg, var(--case-highlight), transparent 40%),
+             color-mix(in srgb, var(--glow) calc(var(--lit) * 72%), var(--cap-face));
+}
+.ronin-scene.is-customrgb .rk.is-grey{
+  background:linear-gradient(180deg, var(--case-highlight), transparent 40%),
+             color-mix(in srgb, var(--glow) calc(var(--lit) * 72%), var(--cap-grey-face));
+}
+
+/* --- Remap modal: Deck pill tabs + flat key tiles --- */
+.remap-tabs{display:flex; gap:6px; flex-wrap:wrap; background:#101012; border:1px solid #1b1b1f; border-radius:999px; padding:4px; margin-bottom:18px}
+.remap-tab{padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600; color:#a3a3ad}
+.remap-tab:hover{color:#f5f5f7}
+.remap-tab.is-on{background:var(--lime); color:var(--on-accent)}
+.remap-key-btn{
+  background:#141416 !important; border:1px solid #232329 !important; border-radius:14px !important;
+  color:#f5f5f7 !important; padding:16px 12px !important; box-shadow:none !important; transform:none !important;
+}
+.remap-key-btn:hover{background:#1b1b1f !important; border-color:#33333a !important; color:#fff !important}
+.modal-surface{background:#0c0c0e !important; border:1px solid #1e1e22 !important; border-radius:24px !important; box-shadow:none !important}
+
+.ronin-scene.is-customrgb .rk{touch-action:none}
+
+.custom-color-row{display:flex; gap:10px; align-items:center; margin-bottom:12px}
+#lightCustomColor{width:56px; height:40px; padding:3px; border-radius:12px; cursor:pointer; background:#101012}
+#lightCustomHex{width:104px; font-family:var(--font-mono); text-transform:uppercase}

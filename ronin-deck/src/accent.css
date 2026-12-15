@@ -1,0 +1,20 @@
+/* Accent picker (Ronin Deck): header colour control for --lime token. */
+.accent-picker{
+  display:inline-flex; align-items:center; gap:9px; padding:7px 12px 7px 8px;
+  border:1px solid var(--line); border-radius:var(--r-pill); background:var(--panel);
+}
+.accent-picker .accent-label{font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.accent-picker input[type=color]{
+  -webkit-appearance:none; appearance:none; width:30px; height:30px; border-radius:50%;
+  border:2px solid var(--line-strong); padding:0; background:none; cursor:pointer; overflow:hidden;
+}
+.accent-picker input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+.accent-picker input[type=color]::-webkit-color-swatch{border:none; border-radius:50%}
+.accent-picker input[type=color]::-moz-color-swatch{border:none; border-radius:50%}
+.accent-presets{display:flex; gap:6px; align-items:center}
+.accent-preset{
+  width:18px; height:18px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0;
+  transition:transform .12s ease, border-color .12s ease;
+}
+.accent-preset:hover{transform:scale(1.2)}
+.accent-preset.active{border-color:#fff; box-shadow:0 0 0 2px var(--bg)}
