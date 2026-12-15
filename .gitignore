@@ -7,3 +7,4 @@ refs/
 archive/
 screenshots/
 native/backups/
+src-tauri/target/

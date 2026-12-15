@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ronin Deck",
+  "version": "2.0.0",
+  "identifier": "dev.kavycodes.ronindeck",
+  "build": {
+    "frontendDist": "../ronin-deck"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Ronin Deck",
+        "width": 1380,
+        "height": 860,
+        "minWidth": 960,
+        "minHeight": 680,
+        "resizable": true,
+        "backgroundColor": "#070708"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "../ronin-deck/assets/icon-192.png",
+      "../ronin-deck/assets/icon-512.png",
+      "../ronin-deck/assets/favicon.ico"
+    ]
+  }
+}

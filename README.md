@@ -38,14 +38,22 @@ A lightweight, stdlib-only Python `evdev` + `uinput` host daemon controlled live
 
 ## Quick Start
 
-### 1. Run the Web App
+### Option A: Native Desktop App (Tauri v2 — Recommended)
+Runs natively with built-in Rust USB HID (`hidapi`) and **System Tray** support — no Chromium or WebHID browser prompts required:
+```bash
+cd src-tauri
+cargo build --release
+./target/release/ronin-deck
+```
+
+### Option B: Browser WebHID App (`ronin-deck/`)
 ```bash
 cd ronin-deck
 node server.js
 # Open http://localhost:3000 in Chrome / Edge / Brave
 ```
 Switch your EvoFox Ronin TKL to **Wired USB mode (`Fn + 5`)** and click **Connect**.
-*(On Linux, install [native/99-evofox-ronin.rules](native/99-evofox-ronin.rules) to `/etc/udev/rules.d/` and reload udev for non-root WebHID access.)*
+*(On Linux, install [native/99-evofox-ronin.rules](native/99-evofox-ronin.rules) to `/etc/udev/rules.d/` and reload udev for non-root HID access.)*
 
 ### 2. Run Host Bridges (Optional)
 ```bash

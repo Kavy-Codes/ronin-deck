@@ -1167,8 +1167,9 @@ function checkSystemEnvironment() {
   // Comprehensive mobile evaluation:
   const isMobile = isMobileUA || isIPadOS || isSmallScreen;
 
-  // WebHID Standard Support Detection
-  const hasWebHID = typeof navigator !== 'undefined' && 'hid' in navigator && typeof navigator.hid.requestDevice === 'function';
+  // WebHID / Native Tauri HID Support Detection
+  const isTauri = Boolean(window.__TAURI__?.core?.invoke);
+  const hasWebHID = isTauri || (typeof navigator !== 'undefined' && 'hid' in navigator && typeof navigator.hid.requestDevice === 'function');
 
   // Browser Identification for tailored guidance
   let browserName = 'Current Browser';

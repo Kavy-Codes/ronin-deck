@@ -1,0 +1,16 @@
+[package]
+name = "ronin-deck"
+version = "2.0.0"
+description = "Ronin Deck — Native WebHID-free configurator, live RGB studio, and host bridge for the EvoFox Ronin TKL"
+authors = ["Kavy Tiwari <https://github.com/Kavy-Codes>"]
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+hidapi = "2.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
