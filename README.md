@@ -10,14 +10,19 @@ Built by **Kavy Tiwari ([Kavy Codes](https://github.com/Kavy-Codes))**. Zero-blo
 
 ## Features
 
-### WebHID Hardware Configurator (`ronin-deck/`)
+### WebHID & Native Hardware Configurator (`ronin-deck/` & `src-tauri/`)
 - **21 Firmware Effects + Off:** Direct control over brightness, speed, direction, palette, and custom RGB on the `FF1C/0092` (report ID 4) config interface.
-- **11 Live-Streamed Software & Reactive Effects:** Streamed at ~14.5 ms/frame using pipelined diff-chunks in Custom mode (`cmd 0x0B`):
+- **15 Live-Streamed Software & Reactive Effects:** Streamed at ~14.5 ms/frame using pipelined diff-chunks in Custom mode (`cmd 0x0B`):
   - **Playable Snake** — Steer a green snake across your physical keyboard using Arrow keys (with an Input Grabber pad) to eat blinking red targets.
+  - **Game of Life** — Interactive Conway's Game of Life cellular automata seeded by your keypresses.
+  - **Pong Match** — Dual-paddle arcade Pong bouncing across your keycaps.
+  - **Chain Lightning** — Electric arcs jumping between your recent keypresses.
+  - **WPM Overdrive** — Rolling typing speed shifts color temperature and pulse energy.
   - **Laser Crosshair** — Horizontal and vertical laser beams shoot from each pressed key.
   - **Spark Burst** — Nearby keys twinkle and fade around every keypress.
   - **Plasma Aurora**, **Meteor Shower**, **Matrix Rain**, **Typing Heat**, **Knight Rider**, **Rainbow Cycle+**, **Snake**, and **Fire**.
-- **Audio Wave (Mic / Tab / Sys Native):** Real-time 24-band EQ with `Bottom`, `Top`, `Center`, `Sides`, `Wave`, `Peaks`, `Bass Ripple`, and `Aurora` modes, powered by AudioWorklet or `audio-bridge.py` (`ws://127.0.0.1:8765`).
+- **Audio Wave (Mic / Tab / Sys Native):** Real-time 24-band EQ with `Bottom`, `Top`, `Center`, `Sides`, `Wave`, `Peaks`, `Bass Ripple`, `Aurora`, and `VU Meter` modes — powered by AudioWorklet, opt-in native PipeWire capture in Tauri, or `audio-bridge.py` (`ws://127.0.0.1:8765`).
+- **Collapsible Hover-Reveal Sidebar & Adjustable Split:** Collapse the secondary sidebar rail (hover to peek) and drag the handle below the keyboard (or use the Settings slider) to resize the keyboard vs. panel split.
 - **Key Remapping & Key Matrix Tester:** Base + Fn layer remapping, plus a live Key Matrix Tester with HID `e.code` readout and NKRO counter.
 - **Per-Key RGB Painter & Macro Recorder:** Paint individual keys with undo/fill, manage `M0–M6` macros, and switch onboard `P1–P3` slots or export/import JSON profiles.
 - **White & Black Board Themes + Demo Mode:** Explore the full UI without hardware connected; hardware writes activate when plugged in via USB (`Fn + 5`).
@@ -39,11 +44,15 @@ A lightweight, stdlib-only Python `evdev` + `uinput` host daemon controlled live
 ## Quick Start
 
 ### Option A: Native Desktop App (Tauri v2 — Recommended)
-Runs natively with built-in Rust USB HID (`hidapi`) and **System Tray** support — no Chromium or WebHID browser prompts required:
+Runs natively with built-in Rust USB HID (`hidapi`), **built-in Rust Ronin Bridge** (`evdev`/`uinput` for SOCD, roller remap, repeat, mouse layer, swaps), **opt-in PipeWire Audio Wave detection**, USB hotplug auto-connect, and **System Tray** support — no Chromium or separate Python processes required:
 ```bash
 cd src-tauri
 cargo build --release
 ./target/release/ronin-deck
+```
+To install it into your Linux app launcher / desktop search (`~/.local/bin/ronin-deck` + `~/.local/share/applications/ronin-deck.desktop`):
+```bash
+bash native/install-desktop.sh
 ```
 
 ### Option B: Browser WebHID App (`ronin-deck/`)

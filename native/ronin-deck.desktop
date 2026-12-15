@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Ronin Deck
+GenericName=Keyboard Configurator
+Comment=Native configurator, live RGB studio, and host input bridge for EvoFox Ronin TKL
+Exec=ronin-deck
+Icon=ronin-deck
+Terminal=false
+Categories=Utility;Settings;HardwareSettings;
+Keywords=keyboard;rgb;evofox;ronin;socd;hid;qmk;
+StartupNotify=true
+StartupWMClass=ronin-deck
