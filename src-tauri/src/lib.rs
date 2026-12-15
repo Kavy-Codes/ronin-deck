@@ -17,9 +17,11 @@ fn toggle_main_window(app: &tauri::AppHandle) {
         let visible = win.is_visible().unwrap_or(false);
         if visible {
             let _ = win.hide();
+            let _ = app.emit("ronin://window-visible", false);
         } else {
             let _ = win.show();
             let _ = win.set_focus();
+            let _ = app.emit("ronin://window-visible", true);
         }
     }
 }
@@ -95,6 +97,7 @@ pub fn run() {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = window.hide();
+                let _ = window.app_handle().emit("ronin://window-visible", false);
             }
         })
         .run(tauri::generate_context!())

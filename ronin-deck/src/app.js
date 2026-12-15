@@ -1408,9 +1408,10 @@ function initSidebar() {
 
 let _demoNoticeShown = false;
 let _deckStageMode = 'preview';
+let windowInTray = false;
 
 function syncVisualizerLifecycle(tabId = state.activeTab) {
-  if (document.hidden) {
+  if (document.hidden || windowInTray) {
     state.visualizerDashboard?.stop();
     state.visualizerBacklight?.stop();
     state.visualizerConnect?.stop();
@@ -1507,7 +1508,9 @@ function switchTab(tabId) {
   if (tabId === 'tab-special') {
     pollBridge(true);
     clearInterval(bridgeTimer);
-    bridgeTimer = setInterval(() => pollBridge(false), 3000);
+    bridgeTimer = setInterval(() => {
+      if (!document.hidden && !windowInTray) pollBridge(false);
+    }, 3000);
   } else if (bridgeTimer) { clearInterval(bridgeTimer); bridgeTimer = null; }
 
   syncVisualizerLifecycle(tabId);
@@ -3654,6 +3657,7 @@ els.btnToggleConnectHelp?.addEventListener('click', () => {
 
 // Periodic Battery Sync
 setInterval(async () => {
+  if (document.hidden || windowInTray) return;
   if (state.driver && state.driver.isConnected) {
     await state.driver.refreshDeviceStatus();
     updateUI();
@@ -3769,6 +3773,11 @@ function initHidHotplug() {
     });
     tauriListen('ronin://audio-levels', (ev) => {
       if (Array.isArray(ev?.payload)) publishAudioLevels(ev.payload);
+    });
+    tauriListen('ronin://window-visible', (ev) => {
+      windowInTray = ev?.payload === false;
+      syncVisualizerLifecycle(state.activeTab);
+      if (!windowInTray && state.activeTab === 'tab-special') pollBridge(false);
     });
     if (els.specialAudioCmd) els.specialAudioCmd.textContent = 'Built-in native PipeWire capture (off until toggled on)';
   }
