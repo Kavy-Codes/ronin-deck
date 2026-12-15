@@ -834,6 +834,7 @@
                     <button type="button" class="eq-mode-btn" data-eq="centertop">Center ↓</button>
                     <button type="button" class="eq-mode-btn" data-eq="bassripple">Bass Ripple</button>
                     <button type="button" class="eq-mode-btn" data-eq="aurora">Aurora</button>
+                    <button type="button" class="eq-mode-btn" data-eq="vu">VU Meter</button>
                   </div>
                 </div>
 
@@ -1228,11 +1229,19 @@
             <div class="surface-card" title="Stream PipeWire/Pulse system audio to Mic Wave">
               <div class="card-header-row">
                 <h3><i data-icon="volume"></i> System Audio</h3>
+                <span class="sub" id="specialAudioStatus">Off</span>
+              </div>
+              <div class="control-field switch-field">
+                <div class="switch-label-group">
+                  <label for="toggleSpecialAudio">Audio wave detection</label>
+                  <span class="field-hint">Only listens to system audio when turned on</span>
+                </div>
+                <input type="checkbox" id="toggleSpecialAudio" class="switch" role="switch">
               </div>
               <div class="control-field">
-                <button type="button" class="btn-action-secondary" id="btnSpecialAudioUse" style="width:100%;"><i data-icon="music"></i> Use Sys Native for Mic Wave</button>
+                <button type="button" class="btn-action-secondary" id="btnSpecialAudioUse" style="width:100%;"><i data-icon="music"></i> Open Audio Wave (Mic Wave)</button>
               </div>
-              <code style="display:block; font-size:11.5px; color:var(--muted); margin-top:8px; word-break:break-all;">python3 ~/ronin-software/native/audio-bridge.py</code>
+              <code id="specialAudioCmd" style="display:block; font-size:11.5px; color:var(--muted); margin-top:8px; word-break:break-all;">python3 ~/ronin-software/native/audio-bridge.py</code>
             </div>
           </div>
 

@@ -112,6 +112,10 @@ export const BACKLIGHT_MODES = [
   fx(913, 'Meteor Shower', 'Preview only: diagonal shooting stars streak across the keyboard.', {}),
   fx(914, 'Playable Snake', 'Interactive: steer the snake with Arrow keys to eat the red target!', { reactive: true }),
   fx(915, 'Spark Burst', 'Preview only: each keypress bursts glowing sparks to nearby keys.', { reactive: true }),
+  fx(916, 'Game of Life', 'Interactive: Conway’s cellular automata — press any key to seed live cells!', { reactive: true }),
+  fx(917, 'Pong Match', 'Preview only: left and right paddles bounce a glowing ball across the keys.', {}),
+  fx(918, 'Chain Lightning', 'Preview only: typing arcs electric bolts between your recent keypresses.', { reactive: true }),
+  fx(919, 'WPM Overdrive', 'Preview only: keyboard shifts from cool blue to fiery red as your typing speed climbs.', { reactive: true }),
   fx(20, 'Off', 'Turns the backlight off.', { brightness: false, speed: false, color: false })
 ];
 

@@ -21,7 +21,7 @@ html[data-layout="deck"] #deckStageWrap{
              transform .32s cubic-bezier(.22,1,.36,1),
              padding .32s cubic-bezier(.22,1,.36,1);
 }
-#keyboardStageDeck{max-width:900px; margin:0 auto}
+#keyboardStageDeck{max-width:900px; margin:0 auto; contain:layout style}
 #tab-settings #btnReadConfig{display:inline-flex}
 
 /* Floating board White/Black toggle on pinned stage (Deck motif) */
@@ -127,10 +127,16 @@ html[data-layout="deck"] .deck-cat-btn{
   width:40px; height:40px; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
   color:#8f8f99; background:transparent; border:none; cursor:pointer;
-  transition:background .15s ease, color .15s ease;
+  transition:background .16s ease, color .16s ease, transform .14s cubic-bezier(.22,1,.36,1);
 }
 html[data-layout="deck"] .deck-cat-btn:hover{background:#17171b; color:#f5f5f7}
-html[data-layout="deck"] .deck-cat-btn.active{background:var(--lime); color:var(--on-accent)}
+html[data-layout="deck"] .deck-cat-btn:active{transform:scale(.92)}
+html[data-layout="deck"] .deck-cat-btn.active{background:var(--lime); color:var(--on-accent); animation:catPop .24s cubic-bezier(.22,1,.36,1)}
+@keyframes catPop{
+  0%{transform:scale(.88)}
+  60%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}
 
 html[data-layout="deck"] .sidebar-nav{
   display:flex; flex-direction:column; justify-content:center; gap:6px; flex:1; min-width:0;
@@ -142,12 +148,17 @@ html[data-layout="deck"] .sidebar-nav[data-active-cat="bridge"] .nav-item[data-c
 html[data-layout="deck"] .sidebar-nav[data-active-cat="settings"] .nav-item[data-cat="settings"]{
   display:flex; align-items:center; justify-content:flex-start; gap:8px;
   width:100%; height:auto; padding:9px 14px; border-radius:999px;
-  font-size:13px; font-weight:600; color:#8f8f99; transform:none !important;
-  transition:background .2s cubic-bezier(.22,1,.36,1), color .18s ease;
-  animation:navPillIn .22s cubic-bezier(.22,1,.36,1) both;
+  font-size:13px; font-weight:600; color:#8f8f99;
+  transition:background .2s cubic-bezier(.22,1,.36,1), color .18s ease, transform .14s cubic-bezier(.22,1,.36,1);
+  animation:navPillIn .24s cubic-bezier(.22,1,.36,1) both;
 }
+html[data-layout="deck"] .sidebar-nav .nav-item:nth-child(2){animation-delay:.03s}
+html[data-layout="deck"] .sidebar-nav .nav-item:nth-child(3){animation-delay:.06s}
+html[data-layout="deck"] .sidebar-nav .nav-item:nth-child(4){animation-delay:.09s}
+html[data-layout="deck"] .sidebar-nav .nav-item:nth-child(5){animation-delay:.12s}
+html[data-layout="deck"] .sidebar-nav .nav-item:active{transform:scale(.97)}
 @keyframes navPillIn{
-  from{opacity:0; transform:translateX(-6px)}
+  from{opacity:0; transform:translateX(-8px)}
   to{opacity:1; transform:translateX(0)}
 }
 html[data-layout="deck"] .nav-item .nav-icon{display:none !important}

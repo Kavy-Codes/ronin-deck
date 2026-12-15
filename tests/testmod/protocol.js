@@ -125,13 +125,36 @@ export class EvoFoxRoninHID {
     this._remapPending = {};
   }
   log(msg, type = 'info') { if (this.onLog) this.onLog(msg, type); }
-  isSupported() { return typeof navigator !== 'undefined' && 'hid' in navigator; }
+  _tauriInvoke() { return globalThis.window?.__TAURI__?.core?.invoke || null; }
+  isSupported() { return Boolean(this._tauriInvoke()) || (typeof navigator !== 'undefined' && 'hid' in navigator); }
   _model(pid) { return DEVICE_CONFIG.models.find(m => m.productId === pid) || null; }
   _hasVendorCollection(d) {
     return d && d.collections && d.collections.some(c => c.usagePage === DEVICE_CONFIG.usagePage && c.usage === DEVICE_CONFIG.usage);
   }
+  _makeTauriDevice(info) {
+    const invoke = this._tauriInvoke();
+    const dev = {
+      vendorId: info.vendorId,
+      productId: info.productId,
+      productName: info.productName || 'EvoFox Ronin TKL',
+      opened: true,
+      _isTauri: true,
+      collections: [{ usagePage: DEVICE_CONFIG.usagePage, usage: DEVICE_CONFIG.usage, outputReports: [{ reportId: 4, items: [{ reportCount: 63 }] }] }],
+      open: async () => { dev.opened = true; },
+      close: async () => { await invoke('hid_disconnect'); dev.opened = false; },
+      sendReport: async (_rid, frame) => { await invoke('hid_send_report', { data: Array.from(frame) }); },
+    };
+    return dev;
+  }
 
   async getAuthorizedDevices() {
+    const invoke = this._tauriInvoke();
+    if (invoke) {
+      try {
+        const info = await invoke('hid_connect');
+        return [this._makeTauriDevice(info)];
+      } catch { return []; }
+    }
     if (!this.isSupported()) return [];
     try {
       const devices = await navigator.hid.getDevices();
@@ -140,6 +163,12 @@ export class EvoFoxRoninHID {
   }
 
   async requestConnection() {
+    const invoke = this._tauriInvoke();
+    if (invoke) {
+      this.log('Connecting to EvoFox Ronin TKL (320F:5055) via native HID...');
+      const info = await invoke('hid_connect');
+      return await this.connect(this._makeTauriDevice(info));
+    }
     if (!this.isSupported()) throw new Error('WebHID is not supported in this browser. Please use Google Chrome, Chromium, Microsoft Edge, or Opera.');
     const filters = DEVICE_CONFIG.models.map(m => ({
       vendorId: DEVICE_CONFIG.vendorId, productId: m.productId,
@@ -211,6 +240,15 @@ export class EvoFoxRoninHID {
     const run = async () => {
       if (!this.device || !this.device.opened) throw new Error('Device is not connected');
       const frame = buildFrame(arg0, cmd, len, args, head);
+      if (this.device._isTauri) {
+        const invoke = this._tauriInvoke();
+        const res = await invoke('hid_request', { data: Array.from(frame), timeoutMs: 450 });
+        const parsed = parseFrame(new Uint8Array(res), cmd);
+        if (!parsed) throw new Error(`Invalid response (cmd 0x${cmd.toString(16)}).`);
+        if (parsed.status === 0xff) throw new Error(`Keyboard NAK on cmd 0x${cmd.toString(16)} — frame rejected. Is the keyboard in USB mode (Fn + 5)?`);
+        if (parsed.status !== 0) throw new Error(`Unexpected status 0x${parsed.status.toString(16)} (cmd 0x${cmd.toString(16)})`);
+        return parsed.payload;
+      }
       this._inbox.length = 0;
       await this.device.sendReport(this.reportId, frame);
       const deadline = Date.now() + 1500;
@@ -443,13 +481,24 @@ export class EvoFoxRoninHID {
     // Pipelined: sendReport resolves on USB transfer (not app ACK); the
     // device processes frames sequentially. Measured ~7x faster than
     // ACK-waited writes (14ms vs 108ms per full frame on fw 1.00).
-    const send = (frame) => this.device.sendReport(this.reportId, frame);
-    await send(buildFrame(0, CMD.START, 0, [], 1));
-    for (const off of changed) {
-      const chunk = table.subarray(off, off + CHUNK);
-      await send(buildFrame(0, CMD.SET_COLORS, chunk.length, [off & 0xff, (off >> 8) & 0xff, 0, ...chunk]));
+    if (this.device._isTauri) {
+      const invoke = this._tauriInvoke();
+      const frames = [Array.from(buildFrame(0, CMD.START, 0, [], 1))];
+      for (const off of changed) {
+        const chunk = table.subarray(off, off + CHUNK);
+        frames.push(Array.from(buildFrame(0, CMD.SET_COLORS, chunk.length, [off & 0xff, (off >> 8) & 0xff, 0, ...chunk])));
+      }
+      frames.push(Array.from(buildFrame(0, CMD.STOP, 0, [], 2)));
+      await invoke('hid_send_pipelined', { frames });
+    } else {
+      const send = (frame) => this.device.sendReport(this.reportId, frame);
+      await send(buildFrame(0, CMD.START, 0, [], 1));
+      for (const off of changed) {
+        const chunk = table.subarray(off, off + CHUNK);
+        await send(buildFrame(0, CMD.SET_COLORS, chunk.length, [off & 0xff, (off >> 8) & 0xff, 0, ...chunk]));
+      }
+      await send(buildFrame(0, CMD.STOP, 0, [], 2));
     }
-    await send(buildFrame(0, CMD.STOP, 0, [], 2));
     this._inbox.length = 0;
     this._streamPrev = table;
     this._cache.colors = Array.from(table);

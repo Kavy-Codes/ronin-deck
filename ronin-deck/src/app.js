@@ -328,7 +328,19 @@ function updateBridgeStatus(st) {
     ? `Connected · v${st.version ?? '?'} · up ${fmtUptime(st.uptimeSec)}${st.dryRun ? ' · DRY RUN' : ''} · ${Array.isArray(st.grabbed) ? st.grabbed.length : 0} device(s)`
     : 'Bridge offline — start it with the command above';
 }
+const tauriInvoke = () => window.__TAURI__?.core?.invoke;
 async function pollBridge(sync) {
+  const invoke = tauriInvoke();
+  if (invoke) {
+    try {
+      const st = await invoke('bridge_status');
+      bridgeOnline = !!st?.ok;
+      updateBridgeStatus(st);
+      if (sync && st?.config) applyBridgeConfigToState(st.config);
+      if (st?.error && els.bridgeStatusText) els.bridgeStatusText.textContent = st.error;
+      return;
+    } catch (_) {}
+  }
   try {
     const r = await fetch(BRIDGE_HTTP + '/status', { signal: AbortSignal.timeout(1500) });
     if (!r.ok) throw new Error('status ' + r.status);
@@ -342,6 +354,15 @@ async function pollBridge(sync) {
   }
 }
 async function postBridgeConfig() {
+  const invoke = tauriInvoke();
+  if (invoke) {
+    try {
+      await invoke('bridge_set_config', { patch: buildBridgeConfig() });
+      bridgeOnline = true;
+      if (els.bridgeApplyState) els.bridgeApplyState.textContent = 'Applied to native bridge ✓';
+      return;
+    } catch (_) {}
+  }
   if (!bridgeOnline) return;
   try {
     const r = await fetch(BRIDGE_HTTP + '/config', {
@@ -523,6 +544,9 @@ const els = {
   btnCopySocdCommand: document.getElementById('btnCopyBridgeCommand'),
   swSpecialSocd: document.getElementById('swSpecialSocd'),
   inputSpecialSocdPairs: document.getElementById('inputSpecialSocdPairs'),
+  toggleSpecialAudio: document.getElementById('toggleSpecialAudio'),
+  specialAudioStatus: document.getElementById('specialAudioStatus'),
+  specialAudioCmd: document.getElementById('specialAudioCmd'),
   btnSpecialAudioUse: document.getElementById('btnSpecialAudioUse'),
   swSpecialRepeat: document.getElementById('swSpecialRepeat'),
   rangeSpecialRepeatDelay: document.getElementById('rangeSpecialRepeatDelay'),
@@ -893,6 +917,11 @@ function teardownAudio() {
   if (state._audioNode) { try { state._audioNode.disconnect(); } catch {} state._audioNode = null; }
   if (state._audioWs) { try { state._audioWs.close(); } catch {} state._audioWs = null; }
   state._audioSrcActive = null;
+  if (tauriInvoke()) {
+    try { tauriInvoke()('audio_stop'); } catch {}
+    if (els.toggleSpecialAudio) els.toggleSpecialAudio.checked = false;
+    if (els.specialAudioStatus) els.specialAudioStatus.textContent = 'Off';
+  }
   [state.visualizerBacklight, state.visualizerDashboard, state.visualizerDeck].forEach(v => { if (v) { v.micAnalyser = null; if ('audioLevels' in v) v.audioLevels = null; } });
   if (typeof streamWorker !== 'undefined' && streamWorker) { try { streamWorker.postMessage({ type: 'levels', buckets: null }); } catch {} }
 }
@@ -904,6 +933,20 @@ async function acquireAudio() {
   const fail = (msg) => { state._audioAcquiring = false; teardownAudio(); showToast('Audio unavailable', msg + ' Showing simulated wave.', 'warning'); };
   try {
     if (src === 'native') {
+      const invoke = tauriInvoke();
+      if (invoke) {
+        try {
+          await invoke('audio_start');
+          state._audioSrcActive = 'native';
+          state._audioAcquiring = false;
+          if (els.toggleSpecialAudio) els.toggleSpecialAudio.checked = true;
+          if (els.specialAudioStatus) els.specialAudioStatus.textContent = 'Live';
+          return;
+        } catch (err) {
+          fail(String(err));
+          return;
+        }
+      }
       const ws = new WebSocket('ws://127.0.0.1:8765');
       state._audioWs = ws; state._audioSrcActive = 'native';
       ws.onopen = () => { state._audioAcquiring = false; showToast('Native bridge live', 'Bars now follow system audio (native capture).', 'success'); };
@@ -1962,8 +2005,54 @@ function initControls() {
   els.btnBridgeRecheck?.addEventListener('click', async () => { await pollBridge(true); showToast(bridgeOnline ? 'Bridge connected' : 'Bridge offline', bridgeOnline ? 'Controls synced from the running bridge.' : 'Start it: python3 ~/ronin-software/native/ronin-bridge.py', bridgeOnline ? 'success' : 'warning', 4000); });
   els.swSpecialSocd?.addEventListener('change', () => { state.special.socdEnabled = !!els.swSpecialSocd.checked; saveSession(); queueBridgePost(); });
   els.inputSpecialSocdPairs?.addEventListener('input', () => { state.socdPairs = els.inputSpecialSocdPairs.value; saveSession(); refreshSocdPicker(); queueBridgePost(); });
+  els.toggleSpecialAudio?.addEventListener('change', async () => {
+    const on = !!els.toggleSpecialAudio.checked;
+    const invoke = tauriInvoke();
+    if (invoke) {
+      try {
+        if (on) {
+          await invoke('audio_start');
+          state.audioSource = 'native';
+          if (els.specialAudioStatus) els.specialAudioStatus.textContent = 'Live';
+          showToast('System Audio On', 'Audio wave now listens to system output.', 'success');
+        } else {
+          await invoke('audio_stop');
+          teardownAudio();
+          state.audioSource = 'sim';
+          if (els.specialAudioStatus) els.specialAudioStatus.textContent = 'Off';
+          showToast('System Audio Off', 'Stopped system audio listening.', 'info');
+        }
+        document.querySelectorAll('.audio-source-btn').forEach(x => x.classList.toggle('on', x.dataset.src === state.audioSource));
+        saveSession();
+        triggerHardwareSync({ write: false });
+      } catch (err) {
+        els.toggleSpecialAudio.checked = false;
+        if (els.specialAudioStatus) els.specialAudioStatus.textContent = 'Unavailable';
+        showToast('Audio capture failed', String(err), 'warning');
+      }
+      return;
+    }
+    if (on) {
+      state.audioSource = 'native';
+      if (els.specialAudioStatus) els.specialAudioStatus.textContent = 'Connecting…';
+      await acquireAudio();
+      if (els.specialAudioStatus) els.specialAudioStatus.textContent = state._audioWs ? 'Live' : 'Offline';
+    } else {
+      teardownAudio();
+      state.audioSource = 'sim';
+      if (els.specialAudioStatus) els.specialAudioStatus.textContent = 'Off';
+    }
+    document.querySelectorAll('.audio-source-btn').forEach(x => x.classList.toggle('on', x.dataset.src === state.audioSource));
+    saveSession();
+    triggerHardwareSync({ write: false });
+  });
   els.btnSpecialAudioUse?.addEventListener('click', () => {
-    document.querySelector('.audio-source-btn[data-src="native"]')?.click();
+    if (els.toggleSpecialAudio && !els.toggleSpecialAudio.checked) {
+      els.toggleSpecialAudio.checked = true;
+      els.toggleSpecialAudio.dispatchEvent(new Event('change'));
+    } else {
+      document.querySelector('.audio-source-btn[data-src="native"]')?.click();
+    }
     switchTab('tab-backlight');
   });
   els.swSpecialRepeat?.addEventListener('change', () => { state.special.repeatEnabled = !!els.swSpecialRepeat.checked; saveSession(); queueBridgePost(); });
@@ -3672,7 +3761,18 @@ function waitForKeyboardLink(tries = 20) {
 
 // Plug / unplug of the dongle or cable while the page is open.
 function initHidHotplug() {
-  if (!state.driver.isSupported()) return;
+  const tauriListen = window.__TAURI__?.event?.listen;
+  if (tauriListen) {
+    tauriListen('ronin://device-available', () => {
+      appendLog('USB device detected — auto-connecting…', 'info');
+      autoDetect({ attempts: 2, quiet: true });
+    });
+    tauriListen('ronin://audio-levels', (ev) => {
+      if (Array.isArray(ev?.payload)) publishAudioLevels(ev.payload);
+    });
+    if (els.specialAudioCmd) els.specialAudioCmd.textContent = 'Built-in native PipeWire capture (off until toggled on)';
+  }
+  if (!state.driver.isSupported() || !navigator.hid) return;
   navigator.hid.addEventListener('connect', ({ device }) => {
     if (device.vendorId !== DEVICE_CONFIG.vendorId) return;
     appendLog(`Device plugged in: ${device.productName || 'EvoFox Ronin'}`, 'info');

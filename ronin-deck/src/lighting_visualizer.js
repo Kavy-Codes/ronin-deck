@@ -81,6 +81,14 @@ export class KeyboardLightingVisualizer {
     this.onSnakeUpdate = null;
     this._spawnSnakeFood();
 
+    // Game of Life (mode 916) 15x6 grid, Pong (mode 917), Chain Lightning (918), WPM Overdrive (919)
+    this._golGrid = new Uint8Array(15 * 6);
+    this._seedGol();
+    this._golLastTick = 0;
+    this._pong = { bx: 7.0, by: 2.5, vx: 0.9, vy: 0.65, p1: 2.5, p2: 2.5, lastTick: 0 };
+    this._boltKeys = [];
+    this._wpmPresses = [];
+
     this.refreshKeyElements();
   }
 
@@ -181,6 +189,25 @@ export class KeyboardLightingVisualizer {
       }
       this._sparks.set(keyIndex, { startTime: now, color });
     }
+
+    // Seed Game of Life (mode 916) around pressed key
+    if (this.mode === 916 && x !== undefined && y !== undefined) {
+      const gx = Math.min(14, Math.max(0, Math.round((x / 16.5) * 14)));
+      const gy = Math.min(5, Math.max(0, Math.round(y)));
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [-1, 0]]) {
+        const nx = (gx + dx + 15) % 15;
+        const ny = (gy + dy + 6) % 6;
+        this._golGrid[ny * 15 + nx] = 1;
+      }
+    }
+
+    // Track Chain Lightning (mode 918) & WPM Overdrive (mode 919)
+    if (x !== undefined && y !== undefined) {
+      this._boltKeys.push({ x, y, t: now, color });
+      if (this._boltKeys.length > 4) this._boltKeys.shift();
+    }
+    this._wpmPresses.push(now);
+    if (this._wpmPresses.length > 80) this._wpmPresses.shift();
   }
 
   _spawnSnakeFood() {
@@ -189,6 +216,53 @@ export class KeyboardLightingVisualizer {
       const [fx, fy] = cells[Math.floor(Math.random() * cells.length)] || [11, 2];
       if (!this._snake.some(([sx, sy]) => sx === fx && sy === fy)) { this._snakeFood = [fx, fy]; return; }
     }
+  }
+
+  _seedGol() {
+    this._golGrid.fill(0);
+    // Glider + pulsar seed so Game of Life starts immediately active
+    const pts = [[2,1],[3,2],[1,3],[2,3],[3,3],[9,1],[10,1],[10,2],[11,2],[10,3],[6,4],[7,4],[8,4]];
+    for (const [gx, gy] of pts) this._golGrid[gy * 15 + gx] = 1;
+  }
+
+  _stepGol(t) {
+    const interval = Math.max(110, 420 - this.speed * 60);
+    if (t - this._golLastTick < interval) return;
+    this._golLastTick = t;
+    const next = new Uint8Array(15 * 6);
+    let alive = 0;
+    for (let y = 0; y < 6; y++) {
+      for (let x = 0; x < 15; x++) {
+        let n = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            n += this._golGrid[((y + dy + 6) % 6) * 15 + ((x + dx + 15) % 15)];
+          }
+        }
+        const cur = this._golGrid[y * 15 + x];
+        const v = cur ? (n === 2 || n === 3 ? 1 : 0) : (n === 3 ? 1 : 0);
+        next[y * 15 + x] = v;
+        alive += v;
+      }
+    }
+    this._golGrid = next;
+    if (alive < 4) this._seedGol();
+  }
+
+  _stepPong(t) {
+    const dt = Math.min(0.06, (t - (this._pong.lastTick || t)) * 0.001);
+    this._pong.lastTick = t;
+    const spd = 4.2 + this.speed * 1.4;
+    const p = this._pong;
+    p.bx += p.vx * spd * dt;
+    p.by += p.vy * spd * dt * 0.65;
+    if (p.by <= 0.2) { p.by = 0.2; p.vy = Math.abs(p.vy); }
+    if (p.by >= 4.8) { p.by = 4.8; p.vy = -Math.abs(p.vy); }
+    p.p1 += (p.by - p.p1) * Math.min(1, dt * 6);
+    p.p2 += (p.by - p.p2) * Math.min(1, dt * 5.2);
+    if (p.bx <= 1.2) { p.bx = 1.2; p.vx = Math.abs(p.vx); p.vy += (Math.random() - 0.5) * 0.3; }
+    if (p.bx >= 13.8) { p.bx = 13.8; p.vx = -Math.abs(p.vx); p.vy += (Math.random() - 0.5) * 0.3; }
   }
 
   resetSnake() {
@@ -289,6 +363,14 @@ export class KeyboardLightingVisualizer {
     this.onSnakeUpdate = null;
     this._spawnSnakeFood();
 
+    // Game of Life (mode 916) 15x6 grid, Pong (mode 917), Chain Lightning (918), WPM Overdrive (919)
+    this._golGrid = new Uint8Array(15 * 6);
+    this._seedGol();
+    this._golLastTick = 0;
+    this._pong = { bx: 7.0, by: 2.5, vx: 0.9, vy: 0.65, p1: 2.5, p2: 2.5, lastTick: 0 };
+    this._boltKeys = [];
+    this._wpmPresses = [];
+
     this.refreshKeyElements();
       if (this.keyElements.size === 0) return;
     }
@@ -322,6 +404,8 @@ export class KeyboardLightingVisualizer {
 
     // Clean up finished ripples older than 1.8 seconds
     this.activeRipples = this.activeRipples.filter(r => (t - r.startTime) < 1800);
+    if (this.mode === 916) this._stepGol(t);
+    if (this.mode === 917) this._stepPong(t);
     if (this._heat?.size) {
       const dt = t - (this._lastT || t); this._lastT = t;
       for (const [hk, hv] of this._heat) { const nv = hv - dt * 0.00035; if (nv <= 0) this._heat.delete(hk); else this._heat.set(hk, nv); }
@@ -597,9 +681,17 @@ export class KeyboardLightingVisualizer {
               litAmt = Math.min(1, Math.exp(-Math.pow(y - w1, 2) / 1.3) * 0.75 + Math.exp(-Math.pow(y - w2, 2) / 1.3) * 0.65);
               break;
             }
+            case 'vu': {
+              const rowNorm = (5.5 - y) / 5.5;
+              litAmt = rowNorm <= lvl * 1.05 ? 1 : 0;
+              break;
+            }
             default: litAmt = (5.5 - y) <= lvl * 5.5 ? 1 : 0;
           }
-          if (this.eqColor === 'single') [r, g, b] = baseRgb;
+          if (this.eqMode === 'vu' && this.eqColor !== 'single') {
+            const rowNorm = (5.5 - y) / 5.5;
+            [r, g, b] = rowNorm > 0.78 ? [255, 45, 45] : rowNorm > 0.5 ? [250, 204, 21] : [34, 197, 94];
+          } else if (this.eqColor === 'single') [r, g, b] = baseRgb;
           else if (this.eqColor === 'gradient') [r, g, b] = hslToRgb(210 - lvl * 180, 1, 0.52);
           else [r, g, b] = isRainbow ? hslToRgb(((5.5 - y) * 35 + 180) % 360, 1, 0.5) : baseRgb;
           alpha = Math.min(1, (bgOff ? 0 : 0.13) + litAmt * 0.85 + (this._beat || 0) * (this.eqBeat ?? 0.35) * litAmt);
@@ -710,6 +802,57 @@ export class KeyboardLightingVisualizer {
           if (sp && age >= 1.1) this._sparks.delete(idx);
           [r, g, b] = sp && glow > 0.02 ? sp.color : baseRgb;
           alpha = (bgOff ? 0 : 0.06) + glow * 0.95;
+          break;
+        }
+        case 916: { // Game of Life (interactive): cellular automata seeded by keypresses
+          const gx = Math.min(14, Math.max(0, Math.round((x / 16.5) * 14)));
+          const gy = Math.min(5, Math.max(0, Math.round(y)));
+          const alive = this._golGrid[gy * 15 + gx];
+          [r, g, b] = isRainbow ? hslToRgb((gx * 22 + gy * 40 + t * 0.04) % 360, 0.95, 0.54) : baseRgb;
+          alpha = alive ? 0.95 : (bgOff ? 0 : 0.06);
+          break;
+        }
+        case 917: { // Pong Match: dual paddles + bouncing ball
+          const p = this._pong;
+          const dBall = Math.hypot((x - p.bx), (y - p.by) * 1.4);
+          const isLeftPad = x < 1.4 && Math.abs(y - p.p1) < 1.15;
+          const isRightPad = x > 14.2 && Math.abs(y - p.p2) < 1.15;
+          if (dBall < 1.1) {
+            [r, g, b] = [255, 255, 255];
+            alpha = Math.max(0.2, 1 - dBall * 0.7);
+          } else if (isLeftPad || isRightPad) {
+            [r, g, b] = isRainbow ? (isLeftPad ? [56, 189, 248] : [244, 63, 94]) : baseRgb;
+            alpha = 0.92;
+          } else {
+            [r, g, b] = baseRgb;
+            alpha = bgOff ? 0 : 0.05;
+          }
+          break;
+        }
+        case 918: { // Chain Lightning (reactive): electric arc connecting recent keypresses
+          let arc = 0, aR = baseRgb[0], aG = baseRgb[1], aB = baseRgb[2];
+          const recent = this._boltKeys.filter(k => (t - k.t) < 950);
+          for (let i = 1; i < recent.length; i++) {
+            const p0 = recent[i - 1], p1 = recent[i];
+            const vx = p1.x - p0.x, vy = p1.y - p0.y;
+            const len2 = vx * vx + vy * vy || 1;
+            const proj = Math.max(0, Math.min(1, ((x - p0.x) * vx + (y - p0.y) * vy) / len2));
+            const dist = Math.hypot(x - (p0.x + proj * vx), y - (p0.y + proj * vy));
+            const fade = Math.max(0, 1 - (t - p1.t) / 950);
+            const hit = Math.exp(-(dist * dist) / 0.55) * fade;
+            if (hit > arc) { arc = hit; [aR, aG, aB] = p1.color; }
+          }
+          [r, g, b] = arc > 0.08 ? [Math.min(255, aR + 80), Math.min(255, aG + 80), Math.min(255, aB + 110)] : baseRgb;
+          alpha = (bgOff ? 0 : 0.05) + Math.min(1, arc * 1.2);
+          break;
+        }
+        case 919: { // WPM Overdrive (reactive): color & intensity scale with typing speed
+          const cutoff = t - 4000;
+          const cnt = this._wpmPresses.filter(ts => ts >= cutoff).length;
+          const wpmNorm = Math.min(1, cnt / 22);
+          [r, g, b] = hslToRgb(200 - wpmNorm * 195, 1, 0.52);
+          const wave = 0.72 + 0.28 * Math.sin(x * 0.6 - t * (0.004 + wpmNorm * 0.012));
+          alpha = (bgOff ? 0.04 : 0.14) + (0.25 + 0.75 * wpmNorm) * wave;
           break;
         }
         default: {

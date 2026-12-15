@@ -95,6 +95,35 @@ pub fn hid_is_connected(state: tauri::State<'_, HidState>) -> bool {
         .unwrap_or(false)
 }
 
+pub fn is_usb_available() -> bool {
+    let Ok(api) = HidApi::new() else { return false };
+    let found = api.device_list().any(|d| {
+        d.vendor_id() == RONIN_VID
+            && d.product_id() == RONIN_PID_USB
+            && ((d.usage_page() == CONFIG_USAGE_PAGE && d.usage() == CONFIG_USAGE)
+                || d.interface_number() == 2)
+    });
+    found
+}
+
+#[tauri::command]
+pub fn hid_list_devices() -> Vec<HidDeviceInfo> {
+    let Ok(api) = HidApi::new() else { return vec![] };
+    api.device_list()
+        .filter(|d| {
+            d.vendor_id() == RONIN_VID
+                && d.product_id() == RONIN_PID_USB
+                && ((d.usage_page() == CONFIG_USAGE_PAGE && d.usage() == CONFIG_USAGE)
+                    || d.interface_number() == 2)
+        })
+        .map(|d| HidDeviceInfo {
+            vendor_id: d.vendor_id(),
+            product_id: d.product_id(),
+            product_name: d.product_string().unwrap_or("EvoFox Ronin TKL").to_string(),
+        })
+        .collect()
+}
+
 #[tauri::command]
 pub fn hid_send_report(state: tauri::State<'_, HidState>, data: Vec<u8>) -> Result<(), String> {
     let guard = state.device.lock().map_err(|_| "HID mutex poisoned".to_string())?;

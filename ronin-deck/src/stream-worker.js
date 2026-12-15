@@ -17,6 +17,57 @@ let eqPeak = null, pulseLvl = null;
 let beat = 0, beatPrevAvg = null;
 let snakeState = { snake: [[7,3],[6,3],[5,3]], dir: [1,0], nextDir: [1,0], food: [11,2], lastTick: 0 };
 let sparks = new Map();
+let golGrid = new Uint8Array(15 * 6);
+let golLastTick = 0;
+let pongState = { bx: 7.0, by: 2.5, vx: 0.9, vy: 0.65, p1: 2.5, p2: 2.5, lastTick: 0 };
+let boltKeys = [];
+let wpmPresses = [];
+
+function seedWorkerGol() {
+  golGrid.fill(0);
+  const pts = [[2,1],[3,2],[1,3],[2,3],[3,3],[9,1],[10,1],[10,2],[11,2],[10,3],[6,4],[7,4],[8,4]];
+  for (const [gx, gy] of pts) golGrid[gy * 15 + gx] = 1;
+}
+seedWorkerGol();
+
+function stepWorkerGol(t) {
+  const interval = Math.max(110, 420 - (cfg.speed ?? 3) * 60);
+  if (t - golLastTick < interval) return;
+  golLastTick = t;
+  const next = new Uint8Array(15 * 6);
+  let alive = 0;
+  for (let y = 0; y < 6; y++) {
+    for (let x = 0; x < 15; x++) {
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          n += golGrid[((y + dy + 6) % 6) * 15 + ((x + dx + 15) % 15)];
+        }
+      }
+      const cur = golGrid[y * 15 + x];
+      const v = cur ? (n === 2 || n === 3 ? 1 : 0) : (n === 3 ? 1 : 0);
+      next[y * 15 + x] = v;
+      alive += v;
+    }
+  }
+  golGrid = next;
+  if (alive < 4) seedWorkerGol();
+}
+
+function stepWorkerPong(t) {
+  const dt = Math.min(0.06, (t - (pongState.lastTick || t)) * 0.001);
+  pongState.lastTick = t;
+  const spd = 4.2 + (cfg.speed ?? 3) * 1.4;
+  pongState.bx += pongState.vx * spd * dt;
+  pongState.by += pongState.vy * spd * dt * 0.65;
+  if (pongState.by <= 0.2) { pongState.by = 0.2; pongState.vy = Math.abs(pongState.vy); }
+  if (pongState.by >= 4.8) { pongState.by = 4.8; pongState.vy = -Math.abs(pongState.vy); }
+  pongState.p1 += (pongState.by - pongState.p1) * Math.min(1, dt * 6);
+  pongState.p2 += (pongState.by - pongState.p2) * Math.min(1, dt * 5.2);
+  if (pongState.bx <= 1.2) { pongState.bx = 1.2; pongState.vx = Math.abs(pongState.vx); }
+  if (pongState.bx >= 13.8) { pongState.bx = 13.8; pongState.vx = -Math.abs(pongState.vx); }
+}
 
 function spawnWorkerFood() {
   if (!layout.length) return;
@@ -88,6 +139,8 @@ function computeFrame(t) {
     beat *= 0.9;
   }
   if (cfg.mode === 914) stepWorkerSnake(t);
+  if (cfg.mode === 916) stepWorkerGol(t);
+  if (cfg.mode === 917) stepWorkerPong(t);
   const samples = [];
   for (const k of layout) {
     const x = k.x, y = k.y, idx = k.index;
@@ -167,9 +220,17 @@ function computeFrame(t) {
             litAmt = Math.min(1, Math.exp(-Math.pow(y - w1, 2) / 1.3) * 0.75 + Math.exp(-Math.pow(y - w2, 2) / 1.3) * 0.65);
             break;
           }
+          case 'vu': {
+            const rowNorm = (5.5 - y) / 5.5;
+            litAmt = rowNorm <= lvl * 1.05 ? 1 : 0;
+            break;
+          }
           default: litAmt = (5.5 - y) <= lvl * 5.5 ? 1 : 0;
         }
-        if (cfg.eqColor === 'single') [r, g, b] = base;
+        if (cfg.eqMode === 'vu' && cfg.eqColor !== 'single') {
+          const rowNorm = (5.5 - y) / 5.5;
+          [r, g, b] = rowNorm > 0.78 ? [255, 45, 45] : rowNorm > 0.5 ? [250, 204, 21] : [34, 197, 94];
+        } else if (cfg.eqColor === 'single') [r, g, b] = base;
         else if (cfg.eqColor === 'gradient') [r, g, b] = hslToRgb(210 - lvl * 180, 1, 0.52);
         else [r, g, b] = isRainbow ? hslToRgb(((5.5 - y) * 35 + 180) % 360, 1, 0.5) : base;
         alpha = Math.min(1, (bgOff ? 0 : 0.13) + litAmt * 0.85 + beat * (cfg.eqBeat ?? 0.35) * litAmt);
@@ -273,6 +334,51 @@ function computeFrame(t) {
         alpha = (bgOff ? 0 : 0.06) + glow * 0.95;
         break;
       }
+      case 916: {
+        const gx = Math.min(14, Math.max(0, Math.round((x / 16.5) * 14)));
+        const gy = Math.min(5, Math.max(0, Math.round(y)));
+        const alive = golGrid[gy * 15 + gx];
+        [r, g, b] = isRainbow ? hslToRgb((gx * 22 + gy * 40 + t * 0.04) % 360, 0.95, 0.54) : base;
+        alpha = alive ? 0.95 : (bgOff ? 0 : 0.06);
+        break;
+      }
+      case 917: {
+        const p = pongState;
+        const dBall = Math.hypot((x - p.bx), (y - p.by) * 1.4);
+        const isLeftPad = x < 1.4 && Math.abs(y - p.p1) < 1.15;
+        const isRightPad = x > 14.2 && Math.abs(y - p.p2) < 1.15;
+        if (dBall < 1.1) { [r, g, b] = [255, 255, 255]; alpha = Math.max(0.2, 1 - dBall * 0.7); }
+        else if (isLeftPad || isRightPad) { [r, g, b] = isRainbow ? (isLeftPad ? [56, 189, 248] : [244, 63, 94]) : base; alpha = 0.92; }
+        else { [r, g, b] = base; alpha = bgOff ? 0 : 0.05; }
+        break;
+      }
+      case 918: {
+        let arc = 0;
+        const recent = boltKeys.filter(k => (t - k.t) < 950);
+        for (let i = 1; i < recent.length; i++) {
+          const p0 = recent[i - 1], p1 = recent[i];
+          const vx = p1.x - p0.x, vy = p1.y - p0.y;
+          const len2 = vx * vx + vy * vy || 1;
+          const proj = Math.max(0, Math.min(1, ((x - p0.x) * vx + (y - p0.y) * vy) / len2));
+          const dist = Math.hypot(x - (p0.x + proj * vx), y - (p0.y + proj * vy));
+          const fade = Math.max(0, 1 - (t - p1.t) / 950);
+          const hit = Math.exp(-(dist * dist) / 0.55) * fade;
+          if (hit > arc) arc = hit;
+        }
+        const bc = isRainbow ? hslToRgb((t * 0.1 + x * 18) % 360, 1, 0.55) : base;
+        [r, g, b] = arc > 0.08 ? [Math.min(255, bc[0] + 80), Math.min(255, bc[1] + 80), Math.min(255, bc[2] + 110)] : base;
+        alpha = (bgOff ? 0 : 0.05) + Math.min(1, arc * 1.2);
+        break;
+      }
+      case 919: {
+        const cutoff = t - 4000;
+        const cnt = wpmPresses.filter(ts => ts >= cutoff).length;
+        const wpmNorm = Math.min(1, cnt / 22);
+        [r, g, b] = hslToRgb(200 - wpmNorm * 195, 1, 0.52);
+        const wave = 0.72 + 0.28 * Math.sin(x * 0.6 - t * (0.004 + wpmNorm * 0.012));
+        alpha = (bgOff ? 0.04 : 0.14) + (0.25 + 0.75 * wpmNorm) * wave;
+        break;
+      }
       default: [r, g, b] = base; alpha = 0.5;
     }
     if (st?.isDown || since < 150) { alpha = Math.min(1, alpha + 0.5); }
@@ -308,17 +414,29 @@ self.onmessage = (e) => {
       if (m.cfg) cfg = { ...cfg, ...m.cfg };
       if (m.fps) { fps = m.fps; if (timer) restartTimer(); }
       break;
-    case 'press':
-      pressStates.set(m.index, { pressTime: performance.now(), isDown: true });
+    case 'press': {
+      const now = performance.now();
+      pressStates.set(m.index, { pressTime: now, isDown: true });
       heat.set(m.index, Math.min(1, (heat.get(m.index) || 0) + 0.45));
       if (cfg.mode === 915 && m.x !== undefined) {
-        const now = performance.now();
         const near = layout.filter(l => Math.hypot(l.x - m.x, l.y - m.y) <= 3.6);
         for (let i = 0; i < 6 && near.length; i++) sparks.set(near[Math.floor(Math.random() * near.length)].index, now);
         sparks.set(m.index, now);
       }
+      if (cfg.mode === 916 && m.x !== undefined && m.y !== undefined) {
+        const gx = Math.min(14, Math.max(0, Math.round((m.x / 16.5) * 14)));
+        const gy = Math.min(5, Math.max(0, Math.round(m.y)));
+        for (const [dx, dy] of [[0,0],[1,0],[0,1],[-1,0]]) golGrid[((gy + dy + 6) % 6) * 15 + ((gx + dx + 15) % 15)] = 1;
+      }
+      if (m.x !== undefined && m.y !== undefined) {
+        boltKeys.push({ x: m.x, y: m.y, t: now });
+        if (boltKeys.length > 4) boltKeys.shift();
+      }
+      wpmPresses.push(now);
+      if (wpmPresses.length > 80) wpmPresses.shift();
       if (timer) tick();
       break;
+    }
     case 'snakeDir':
       if (m.dx !== -snakeState.dir[0] || m.dy !== -snakeState.dir[1]) snakeState.nextDir = [m.dx, m.dy];
       break;

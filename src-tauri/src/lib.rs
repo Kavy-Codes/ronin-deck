@@ -1,10 +1,15 @@
+mod audio;
+mod bridge;
 mod hid_driver;
 
+use audio::AudioState;
+use bridge::BridgeState;
 use hid_driver::HidState;
+use std::{thread, time::Duration};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    Manager, WindowEvent,
+    Emitter, Manager, WindowEvent,
 };
 
 fn toggle_main_window(app: &tauri::AppHandle) {
@@ -23,15 +28,40 @@ fn toggle_main_window(app: &tauri::AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .manage(HidState::new())
+        .manage(BridgeState::start())
+        .manage(AudioState::new())
         .invoke_handler(tauri::generate_handler![
             hid_driver::hid_connect,
             hid_driver::hid_disconnect,
             hid_driver::hid_is_connected,
+            hid_driver::hid_list_devices,
             hid_driver::hid_send_report,
             hid_driver::hid_send_pipelined,
             hid_driver::hid_request,
+            bridge::bridge_status,
+            bridge::bridge_set_config,
+            audio::audio_start,
+            audio::audio_stop,
+            audio::audio_status,
         ])
         .setup(|app| {
+            // USB hotplug watcher: emit ronin://device-available when 320F:5055 appears while disconnected
+            let handle = app.handle().clone();
+            thread::spawn(move || {
+                let mut was_avail = false;
+                loop {
+                    let connected = handle
+                        .try_state::<HidState>()
+                        .and_then(|s| s.device.lock().ok().map(|g| g.is_some()))
+                        .unwrap_or(false);
+                    let avail = if connected { true } else { hid_driver::is_usb_available() };
+                    if avail && !was_avail && !connected {
+                        let _ = handle.emit("ronin://device-available", true);
+                    }
+                    was_avail = avail;
+                    thread::sleep(Duration::from_millis(1500));
+                }
+            });
             let show_item = MenuItem::with_id(app, "toggle", "Show / Hide Ronin Deck", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit Ronin Deck", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_item, &quit_item])?;
